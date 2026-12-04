@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="fr" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="DaSilva129-Calame, éditeur léger de documents et tableurs">
+  <title>DaSilva129-Calame</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <span class="brand">DaSilva129-Calame</span>
+    <input id="name" value="Sans titre" aria-label="Nom du fichier" autocomplete="off">
+    <div class="actions">
+      <button id="new-doc">Nouveau document</button>
+      <button id="new-sheet">Nouveau tableur</button>
+      <button id="open">Ouvrir</button>
+      <input id="file" type="file" hidden accept=".docx,.odt,.md,.html,.txt,.xlsx,.xls,.ods,.csv">
+      <select id="fmt" aria-label="Format d'enregistrement"></select>
+      <button id="save" class="primary">Enregistrer</button>
+      <select id="theme" aria-label="Thème">
+        <option value="light">Thème blanc</option>
+        <option value="dark">Thème noir</option>
+      </select>
+    </div>
+  </header>
+
+  <div id="ribbon">
+    <button data-cmd="undo" title="Annuler">↶</button>
+    <button data-cmd="redo" title="Rétablir">↷</button>
+    <span class="sep"></span>
+    <select id="block" title="Style">
+      <option value="p">Paragraphe</option>
+      <option value="h1">Titre 1</option>
+      <option value="h2">Titre 2</option>
+      <option value="h3">Titre 3</option>
+    </select>
+    <span class="sep"></span>
+    <button data-cmd="bold" title="Gras"><b>B</b></button>
+    <button data-cmd="italic" title="Italique"><i>I</i></button>
+    <button data-cmd="underline" title="Souligné"><u>U</u></button>
+    <button data-cmd="strikeThrough" title="Barré"><s>S</s></button>
+    <span class="sep"></span>
+    <button data-cmd="justifyLeft">Gauche</button>
+    <button data-cmd="justifyCenter">Centre</button>
+    <button data-cmd="justifyRight">Droite</button>
+    <button data-cmd="justifyFull">Justifié</button>
+    <span class="sep"></span>
+    <button data-cmd="insertUnorderedList">• Liste</button>
+    <button data-cmd="insertOrderedList">1. Liste</button>
+    <span class="sep"></span>
+    <button data-cmd="removeFormat" title="Effacer la mise en forme">Effacer</button>
+  </div>
+
+  <div id="fxbar" hidden>
+    <span id="ref">A1</span>
+    <input id="fx" autocomplete="off" spellcheck="false" aria-label="Contenu de la cellule">
+  </div>
+
+  <main id="stage">
+    <div id="doc-view"><div id="page" contenteditable="true" spellcheck="true" aria-label="Document"></div></div>
+    <div id="sheet-view" hidden><table id="grid"></table></div>
+  </main>
+
+  <nav id="tabs" hidden></nav>
+
+  <footer>
+    <span id="msg"></span>
+    <span class="grow"></span>
+    <span id="info"></span>
+    <label>Zoom <input id="zoom" type="range" min="50" max="200" step="10" value="100"> <span id="zoomv">100 %</span></label>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

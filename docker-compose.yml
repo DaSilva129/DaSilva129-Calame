@@ -1,0 +1,12 @@
+name: dasilva129-calame
+
+services:
+  dasilva129-calame:
+    build: .
+    container_name: dasilva129-calame
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3000:3000"   # local uniquement : nginx gère le HTTPS
+    environment:
+      MAX_FILE_MB: "25"
+      RATE_PER_MIN: "60"

@@ -1,0 +1,110 @@
+:root {
+  --bg: #ebebeb; --bar: #fff; --ink: #111; --mut: #6a6a6a;
+  --line: #d2d2d2; --paper: #fff; --sel: #111;
+  color-scheme: light;
+}
+[data-theme="dark"] {
+  --bg: #0b0b0b; --bar: #151515; --ink: #ececec; --mut: #8c8c8c;
+  --line: #333; --paper: #1c1c1c; --sel: #f4f4f4;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; margin: 0; }
+body {
+  display: flex; flex-direction: column; background: var(--bg); color: var(--ink);
+  font: 13px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+header, #ribbon, #fxbar, #tabs, footer { background: var(--bar); border-color: var(--line); }
+
+/* Barre supérieure */
+header {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  padding: 6px 10px; border-bottom: 1px solid var(--line);
+}
+.brand { font-weight: 700; letter-spacing: .05em; }
+#name {
+  width: 220px; padding: 4px 8px; border: 1px solid var(--line);
+  background: transparent; color: var(--ink); font: inherit;
+}
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-left: auto; }
+
+button, select {
+  font: inherit; color: var(--ink); background: transparent;
+  border: 1px solid var(--line); padding: 4px 9px; cursor: pointer; border-radius: 0;
+}
+select { background: var(--bar); }
+button:hover, select:hover { border-color: var(--ink); }
+button.primary { background: var(--ink); border-color: var(--ink); color: var(--bar); }
+
+/* Ruban document */
+#ribbon {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px;
+  padding: 6px 10px; border-bottom: 1px solid var(--line);
+}
+#ribbon button { min-width: 30px; }
+.sep { width: 1px; height: 20px; background: var(--line); margin: 0 4px; }
+
+/* Barre de formule */
+#fxbar {
+  display: flex; align-items: center; gap: 8px;
+  padding: 5px 10px; border-bottom: 1px solid var(--line);
+}
+#ref { min-width: 56px; text-align: center; color: var(--mut); font-weight: 600; }
+#fx {
+  flex: 1; padding: 4px 8px; border: 1px solid var(--line);
+  background: var(--paper); color: var(--ink); font: inherit;
+}
+
+/* Zone centrale */
+#stage { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+#doc-view, #sheet-view { flex: 1; min-height: 0; overflow: auto; }
+#doc-view { padding: 24px 0; }
+
+/* Page A4 */
+#page {
+  zoom: var(--zoom, 1); width: 21cm; min-height: 29.7cm; margin: 0 auto; padding: 2.54cm;
+  background: var(--paper); color: var(--ink); box-shadow: 0 1px 4px rgba(0, 0, 0, .18);
+  font: 11pt/1.5 Calibri, Carlito, system-ui, sans-serif; outline: none;
+}
+#page h1 { font-size: 20pt; margin: .6em 0 .3em; }
+#page h2 { font-size: 15pt; margin: .6em 0 .3em; }
+#page h3 { font-size: 12.5pt; margin: .6em 0 .3em; }
+#page p { margin: 0 0 .6em; }
+#page table { border-collapse: collapse; }
+#page td, #page th { border: 1px solid var(--line); padding: 4px 6px; }
+#page img { max-width: 100%; height: auto; }
+
+/* Grille tableur */
+#grid { border-collapse: collapse; zoom: var(--zoom, 1); background: var(--paper); }
+#grid th {
+  position: sticky; top: 0; z-index: 1; background: var(--bar); color: var(--mut);
+  font-weight: 500; padding: 2px 6px; border: 1px solid var(--line);
+}
+#grid tbody th { top: auto; left: 0; }
+#grid thead th:first-child { left: 0; z-index: 2; }
+#grid td {
+  min-width: 96px; height: 22px; padding: 1px 5px; border: 1px solid var(--line);
+  white-space: nowrap; overflow: hidden; max-width: 320px; cursor: cell;
+}
+#grid td.sel { outline: 2px solid var(--sel); outline-offset: -2px; }
+#grid td[contenteditable="true"] { background: var(--paper); outline: 2px solid var(--sel); outline-offset: -2px; }
+
+/* Onglets de feuilles */
+#tabs { display: flex; gap: 4px; padding: 4px 8px; border-top: 1px solid var(--line); overflow-x: auto; }
+#tabs button.on { font-weight: 600; border-color: var(--ink); }
+
+/* Barre d'état discrète */
+footer {
+  display: flex; align-items: center; gap: 16px; padding: 4px 10px;
+  border-top: 1px solid var(--line); font-size: 11px; color: var(--mut);
+}
+.grow { flex: 1; }
+footer input { width: 110px; vertical-align: middle; }
+
+@media (max-width: 720px) {
+  #name { width: 100%; }
+  .actions { margin-left: 0; }
+  #page { width: 100%; padding: 1.5cm; }
+}
