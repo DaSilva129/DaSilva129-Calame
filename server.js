@@ -231,6 +231,8 @@ app.post('/api/save/sheet', express.json({ limit: '25mb' }), (req, res) => {
   }
 });
 
+require('./lib/tools')(app, { pandoc, inTmp, splitName, DOC_READ, DOC_WRITE, MIME, MAX_MB });
+
 app.get('/healthz', (req, res) => res.json({ ok: true }));
 app.use(express.static(path.join(__dirname, 'public'), { maxAge: '1h' }));
 
