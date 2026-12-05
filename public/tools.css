@@ -1,0 +1,17 @@
+/* Calame · outils PDF et conversions (styles chargés par tools.js) */
+.card-ic.tools { background: linear-gradient(135deg, #ff7ab8, #d6307a); }
+#card-tools { --cc: #ff5fa2; }
+
+#tools-dlg .field { margin-top: 14px; }
+#tools-dlg .field select {
+  height: 42px; padding: 0 12px; border-radius: 11px; border: 1px solid var(--line-2);
+  background: var(--surface-2); color: var(--ink); font: inherit; cursor: pointer;
+}
+#tools-dlg .field select option { background: var(--surface); color: var(--ink); }
+#tools-dlg .field input[type="file"] { height: auto; padding: 9px 12px; cursor: pointer; }
+#tools-dlg .field select:focus,
+#tools-dlg .field input:focus { outline: 0; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft-2); }
+#tools-dlg .tl-msg { min-height: 1.4em; margin-top: 14px; font-size: 13px; color: var(--mut); }
+#tools-dlg .tl-msg.ok { color: var(--ok); }
+#tools-dlg .tl-msg.err { color: var(--err); }
+#tools-dlg .tl-msg.busy { color: var(--accent-ink); }
