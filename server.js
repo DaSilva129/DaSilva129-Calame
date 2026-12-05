@@ -195,7 +195,7 @@ app.post('/api/open', express.raw({ type: () => true, limit: `${MAX_MB}mb` }), a
 });
 
 // ---- Enregistrement document ----
-app.post('/api/save/doc', express.json({ limit: '10mb' }), async (req, res) => {
+app.post('/api/save/doc', express.json({ limit: '30mb' }), async (req, res) => {
   const { html = '', format = 'docx', name = 'document' } = req.body || {};
   if (!Object.hasOwn(DOC_WRITE, format)) return fail(res, 400, 'Format inconnu.');
   try {
