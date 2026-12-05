@@ -191,4 +191,214 @@
       <button type="button" class="tb tb-txt" data-tb="delRow">Supprimer la ligne</button>
       <button type="button" class="tb tb-txt" data-tb="delCol">Supprimer la colonne</button>
       <button type="button" class="tb tb-txt danger" data-tb="delTable">Supprimer le tableau</button>
-      <label class="tb tb-col" data-tip="Couleur de fond de la cellule" aria-label="Couleur de fond de la
+      <label class="tb tb-col" data-tip="Couleur de fond de la cellule" aria-label="Couleur de fond de la cellule">${ico('fill')}<span class="bar" id="pro-cell-bar"></span><input type="color" id="pro-cell" value="#dbe6ff" tabindex="-1"></label>
+    </div>`);
+
+  // Sélecteur de tableau : grille 10 × 8, survol pour choisir la taille
+  const tpick = pop('tpick', `<div class="tgrid">${Array.from({ length: 80 }, (_, i) =>
+    `<span data-r="${Math.floor(i / 10)}" data-c="${i % 10}"></span>`).join('')}</div><p class="tlabel">Insérer un tableau</p>`);
+  const tlabel = tpick.querySelector('.tlabel');
+  tpick.addEventListener('mouseover', (e) => {
+    const s = e.target.closest('.tgrid span');
+    if (!s) return;
+    const R = +s.dataset.r;
+    const C = +s.dataset.c;
+    tpick.querySelectorAll('.tgrid span').forEach((x) => x.classList.toggle('on', +x.dataset.r <= R && +x.dataset.c <= C));
+    tlabel.textContent = `${R + 1} × ${C + 1}`;
+  });
+  tpick.addEventListener('click', (e) => {
+    const s = e.target.closest('.tgrid span');
+    if (!s) return;
+    closePops();
+    insertTable(+s.dataset.r + 1, +s.dataset.c + 1);
+  });
+  $('#pro-tbl').addEventListener('click', (e) => togglePop(tpick, e.currentTarget));
+
+  // Symboles : grille de caractères courants
+  const spop = pop('spop', `<div class="sgrid">${SYMBOLS.map((s) => `<button type="button">${s}</button>`).join('')}</div>`);
+  spop.addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    closePops();
+    restore();
+    document.execCommand('insertText', false, b.textContent);
+    changed();
+  });
+  $('#pro-sym').addEventListener('click', (e) => togglePop(spop, e.currentTarget));
+
+  /* ---------- Police, taille, couleurs ---------- */
+  $('#pro-fam').addEventListener('change', (e) => cssCmd('fontName', e.target.value));
+  // 7 = « xxx-large » en CSS : on remplace cette valeur par la taille choisie en points
+  $('#pro-size').addEventListener('change', (e) => {
+    cssCmd('fontSize', '7');
+    page.querySelectorAll('span').forEach((s) => {
+      if (/xxx-large/.test(s.style.fontSize)) s.style.fontSize = `${e.target.value}pt`;
+    });
+  });
+
+  const bindColor = (id, bar, apply) => {
+    const inp = $(`#${id}`);
+    inp.addEventListener('input', () => { $(`#${bar}`).style.background = inp.value; });
+    inp.addEventListener('change', () => apply(inp.value));
+  };
+  bindColor('pro-fc', 'pro-fc-bar', (v) => cssCmd('foreColor', v));
+  bindColor('pro-hl', 'pro-hl-bar', (v) => cssCmd('hiliteColor', v));
+  bindColor('pro-cell', 'pro-cell-bar', (v) => {
+    if (curCell?.isConnected) { curCell.style.backgroundColor = v; changed(); }
+  });
+  $('#pro-fc-bar').style.background = 'var(--ink)';
+  $('#pro-hl-bar').style.background = '#fff176';
+  $('#pro-cell-bar').style.background = '#dbe6ff';
+
+  /* ---------- Actions du tableau (contextuelles) ---------- */
+  $('#pro-tbl-grp').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-tb]');
+    if (b && curCell?.isConnected) tableOps[b.dataset.tb]();
+  });
+
+  /* ---------- Images : réduites à 1600 px pour garder le document léger ---------- */
+  const imgIn = Object.assign(document.createElement('input'), { type: 'file', accept: 'image/*', hidden: true });
+  document.body.append(imgIn);
+  imgIn.addEventListener('change', () => {
+    const f = imgIn.files[0];
+    imgIn.value = '';
+    if (f) addImage(f);
+  });
+  function addImage(file) {
+    if (!file.type.startsWith('image/')) return say('Ce fichier n’est pas une image.', 'err');
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+      const c = Object.assign(document.createElement('canvas'), {
+        width: Math.round(img.naturalWidth * k),
+        height: Math.round(img.naturalHeight * k),
+      });
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      const type = file.type === 'image/png' ? 'image/png' : 'image/jpeg';
+      insert(`<p><img src="${c.toDataURL(type, 0.86)}" alt=""></p>`);
+      URL.revokeObjectURL(url);
+      say('Image insérée.', 'ok');
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); say('Image illisible.', 'err'); };
+    img.src = url;
+  }
+  $('#pro-img').addEventListener('click', () => imgIn.click());
+
+  /* ---------- Insertions simples ---------- */
+  $('#pro-date').addEventListener('click', () => {
+    restore();
+    document.execCommand('insertText', false, new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }));
+    changed();
+  });
+  $('#pro-break').addEventListener('click', () => insert('<div class="page-break" contenteditable="false"></div><p><br></p>'));
+
+  /* ---------- Recherche et remplacement ---------- */
+  const fb = document.createElement('div');
+  fb.className = 'findbar editor-only';
+  fb.hidden = true;
+  fb.setAttribute('role', 'search');
+  fb.innerHTML = `
+    <input id="fb-q" placeholder="Rechercher" aria-label="Rechercher" autocomplete="off">
+    <span class="fb-n" id="fb-n"></span>
+    <button type="button" class="icon-btn" id="fb-prev" aria-label="Résultat précédent" data-tip="Précédent">${ico('chevron', 'up')}</button>
+    <button type="button" class="icon-btn" id="fb-next" aria-label="Résultat suivant" data-tip="Suivant">${ico('chevron')}</button>
+    <input id="fb-r" placeholder="Remplacer par" aria-label="Remplacer par" autocomplete="off">
+    <button type="button" class="btn" id="fb-one">Remplacer</button>
+    <button type="button" class="btn" id="fb-all">Tout</button>
+    <button type="button" class="icon-btn" id="fb-x" aria-label="Fermer la recherche">${ico('x')}</button>`;
+  $('#stage').append(fb);
+  const fq = $('#fb-q');
+  const fr = $('#fb-r');
+  const fn = $('#fb-n');
+
+  const escRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+  function count() {
+    const q = fq.value.toLowerCase();
+    const n = q ? page.textContent.toLowerCase().split(q).length - 1 : 0;
+    fn.textContent = q ? `${n} résultat${n > 1 ? 's' : ''}` : '';
+  }
+  function find(back) {
+    if (!fq.value) return;
+    if (saved) { const s = getSelection(); s.removeAllRanges(); s.addRange(saved); }
+    if (!window.find(fq.value, false, back, true)) say('Aucun résultat.');
+  }
+  function replaceOne() {
+    const s = getSelection();
+    if (fq.value && page.contains(s.anchorNode) && s.toString().toLowerCase() === fq.value.toLowerCase()) {
+      page.focus({ preventScroll: true });
+      document.execCommand('insertText', false, fr.value);
+      changed();
+      count();
+    }
+    find(false);
+  }
+  function replaceAll() {
+    if (!fq.value) return;
+    const re = new RegExp(escRe(fq.value), 'gi');
+    const walker = document.createTreeWalker(page, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) nodes.push(n);
+    let k = 0;
+    nodes.forEach((t) => {
+      const m = t.nodeValue.match(re);
+      if (m) {
+        k += m.length;
+        t.nodeValue = t.nodeValue.replace(re, () => fr.value);
+      }
+    });
+    if (k) changed();
+    count();
+    say(k ? `${k} remplacement${k > 1 ? 's' : ''}.` : 'Aucun résultat.', k ? 'ok' : 'info');
+  }
+  function openFind(replace) {
+    closePops();
+    const txt = saved && !saved.collapsed ? saved.toString() : '';
+    if (txt && txt.length < 80 && !txt.includes('\n')) fq.value = txt;
+    fb.hidden = false;
+    count();
+    const target = replace ? fr : fq;
+    target.focus();
+    target.select();
+  }
+  function closeFind() { fb.hidden = true; restore(); }
+
+  fq.addEventListener('input', count);
+  fq.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); find(e.shiftKey); }
+    else if (e.key === 'Escape') closeFind();
+  });
+  fr.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); replaceOne(); }
+    else if (e.key === 'Escape') closeFind();
+  });
+  $('#fb-next').addEventListener('click', () => find(false));
+  $('#fb-prev').addEventListener('click', () => find(true));
+  $('#fb-one').addEventListener('click', replaceOne);
+  $('#fb-all').addEventListener('click', replaceAll);
+  $('#fb-x').addEventListener('click', closeFind);
+  $('#pro-find').addEventListener('click', () => openFind(false));
+
+  /* ---------- Raccourcis ---------- */
+  document.addEventListener('keydown', (e) => {
+    if (!(e.ctrlKey || e.metaKey) || document.body.dataset.view !== 'editor' || document.body.dataset.mode !== 'doc') return;
+    const k = e.key.toLowerCase();
+    if (k === 'f' || k === 'h') {
+      e.preventDefault();
+      openFind(k === 'h');
+    } else if (k === 'k') {
+      e.preventDefault();
+      restore();
+      $('[data-act="link"]').click();
+    }
+  }, true);
+
+  $('.kbd-list').insertAdjacentHTML('beforeend', [
+    ['Rechercher', 'Ctrl F'],
+    ['Remplacer', 'Ctrl H'],
+    ['Insérer un lien', 'Ctrl K'],
+    ['Tableau : cellule suivante', 'Tab'],
+  ].map(([label, keys]) =>
+    `<li><span>${label}</span><span>${keys.split(' ').map((k) => `<kbd>${k}</kbd>`).join('')}</span></li>`).join(''));
+})();
