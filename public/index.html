@@ -1,77 +1,382 @@
 <!doctype html>
-<html lang="fr" data-theme="light">
+<html lang="fr" data-theme="dark">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="DaSilva129-Calame, éditeur léger de documents et tableurs">
-  <title>DaSilva129-Calame</title>
-  <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="style.css">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="description" content="Calame : éditeur léger de documents et de tableurs, créé par DaSilva129">
+  <meta name="author" content="DaSilva129">
+  <meta name="theme-color" content="#05060c">
+  <title>Calame · DaSilva129</title>
+  <link rel="icon" type="image/png" href="logo-icon.png">
+  <link rel="apple-touch-icon" href="logo-icon.png">
+  <link rel="stylesheet" href="style.css?v=2">
+  <!-- Chargé dans <head> : le thème est appliqué avant le premier affichage (pas de flash) -->
+  <script src="app.js?v=2"></script>
 </head>
-<body>
-  <header>
-    <span class="brand">DaSilva129-Calame</span>
-    <input id="name" value="Sans titre" aria-label="Nom du fichier" autocomplete="off">
+<body data-view="home" data-mode="doc">
+
+  <!-- ====================== Icônes (sprite SVG) ====================== -->
+  <svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <symbol id="i-file-text" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><line x1="10" y1="9" x2="8" y2="9"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><polyline points="13 2 13 9 20 9"/></symbol>
+    <symbol id="i-sheet" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 3v18"/></symbol>
+    <symbol id="i-folder-open" viewBox="0 0 24 24"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/></symbol>
+    <symbol id="i-save" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></symbol>
+    <symbol id="i-github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></symbol>
+    <symbol id="i-bold" viewBox="0 0 24 24"><path d="M6 4h8a4 4 0 0 1 4 4 4 4 0 0 1-4 4H6z"/><path d="M6 12h9a4 4 0 0 1 4 4 4 4 0 0 1-4 4H6z"/></symbol>
+    <symbol id="i-italic" viewBox="0 0 24 24"><line x1="19" y1="4" x2="10" y2="4"/><line x1="14" y1="20" x2="5" y2="20"/><line x1="15" y1="4" x2="9" y2="20"/></symbol>
+    <symbol id="i-underline" viewBox="0 0 24 24"><path d="M6 3v7a6 6 0 0 0 6 6 6 6 0 0 0 6-6V3"/><line x1="4" y1="21" x2="20" y2="21"/></symbol>
+    <symbol id="i-strike" viewBox="0 0 24 24"><path d="M16 4H9a3 3 0 0 0-2.83 4"/><path d="M14 12a4 4 0 0 1 0 8H6"/><line x1="4" y1="12" x2="20" y2="12"/></symbol>
+    <symbol id="i-sup" viewBox="0 0 24 24"><path d="m4 19 8-8"/><path d="m12 19-8-8"/><path d="M20 12h-4c0-1.5.442-2 1.5-2.5S20 8.334 20 7.002c0-.472-.17-.93-.484-1.29a2.105 2.105 0 0 0-2.617-.436c-.42.239-.738.614-.899 1.06"/></symbol>
+    <symbol id="i-sub" viewBox="0 0 24 24"><path d="m4 5 8 8"/><path d="m12 5-8 8"/><path d="M20 19h-4c0-1.5.44-2 1.5-2.5S20 15.33 20 14c0-.47-.17-.93-.48-1.29a2.11 2.11 0 0 0-2.62-.44c-.42.24-.74.62-.9 1.07"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11"/></symbol>
+    <symbol id="i-redo" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5v0A5.5 5.5 0 0 0 9.5 20H13"/></symbol>
+    <symbol id="i-align-left" viewBox="0 0 24 24"><line x1="17" y1="10" x2="3" y2="10"/><line x1="21" y1="6" x2="3" y2="6"/><line x1="21" y1="14" x2="3" y2="14"/><line x1="17" y1="18" x2="3" y2="18"/></symbol>
+    <symbol id="i-align-center" viewBox="0 0 24 24"><line x1="18" y1="10" x2="6" y2="10"/><line x1="21" y1="6" x2="3" y2="6"/><line x1="21" y1="14" x2="3" y2="14"/><line x1="18" y1="18" x2="6" y2="18"/></symbol>
+    <symbol id="i-align-right" viewBox="0 0 24 24"><line x1="21" y1="10" x2="7" y2="10"/><line x1="21" y1="6" x2="3" y2="6"/><line x1="21" y1="14" x2="3" y2="14"/><line x1="21" y1="18" x2="7" y2="18"/></symbol>
+    <symbol id="i-align-justify" viewBox="0 0 24 24"><line x1="21" y1="10" x2="3" y2="10"/><line x1="21" y1="6" x2="3" y2="6"/><line x1="21" y1="14" x2="3" y2="14"/><line x1="21" y1="18" x2="3" y2="18"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></symbol>
+    <symbol id="i-list-ol" viewBox="0 0 24 24"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 6h1v4"/><path d="M4 10h2"/><path d="M6 18H4c0-1 2-2 2-3s-1-1.5-2-1"/></symbol>
+    <symbol id="i-indent" viewBox="0 0 24 24"><polyline points="3 8 7 12 3 16"/><line x1="21" y1="12" x2="11" y2="12"/><line x1="21" y1="6" x2="11" y2="6"/><line x1="21" y1="18" x2="11" y2="18"/></symbol>
+    <symbol id="i-outdent" viewBox="0 0 24 24"><polyline points="7 8 3 12 7 16"/><line x1="21" y1="12" x2="11" y2="12"/><line x1="21" y1="6" x2="11" y2="6"/><line x1="21" y1="18" x2="11" y2="18"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+    <symbol id="i-unlink" viewBox="0 0 24 24"><path d="m18.84 12.25 1.72-1.71a5.004 5.004 0 0 0-.12-7.07 5.006 5.006 0 0 0-6.95 0l-1.72 1.71"/><path d="m5.17 11.75-1.71 1.71a5.004 5.004 0 0 0 .12 7.07 5.006 5.006 0 0 0 6.95 0l1.71-1.71"/><line x1="8" y1="2" x2="8" y2="5"/><line x1="2" y1="8" x2="5" y2="8"/><line x1="16" y1="19" x2="16" y2="22"/><line x1="19" y1="16" x2="22" y2="16"/></symbol>
+    <symbol id="i-table" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 3v18"/><path d="M3 9h18"/><path d="M3 15h18"/></symbol>
+    <symbol id="i-hr" viewBox="0 0 24 24"><line x1="3" y1="12" x2="21" y2="12"/><polyline points="8 8 12 4 16 8"/><polyline points="16 16 12 20 8 16"/></symbol>
+    <symbol id="i-eraser" viewBox="0 0 24 24"><path d="M4 7V4h16v3"/><path d="M5 20h6"/><path d="M13 4 8 20"/><path d="m15 15 5 5"/><path d="m20 15-5 5"/></symbol>
+    <symbol id="i-printer" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></symbol>
+    <symbol id="i-heading" viewBox="0 0 24 24"><path d="M6 12h12"/><path d="M6 20V4"/><path d="M18 20V4"/></symbol>
+    <symbol id="i-hash" viewBox="0 0 24 24"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/></symbol>
+    <symbol id="i-server" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></symbol>
+    <symbol id="i-repeat" viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></symbol>
+    <symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="6" y1="9" x2="6.01" y2="9"/><line x1="10" y1="9" x2="10.01" y2="9"/><line x1="14" y1="9" x2="14.01" y2="9"/><line x1="18" y1="9" x2="18.01" y2="9"/><line x1="8" y1="15" x2="16" y2="15"/></symbol>
+  </svg>
+
+  <!-- ====================== Barre supérieure ====================== -->
+  <header class="topbar">
+    <button type="button" class="brand" id="brand" aria-label="Retour à l’accueil" data-tip="Accueil">
+      <img src="logo-icon.png" alt="" width="40" height="40">
+      <span class="brand-text"><b>Calame</b><small>by DaSilva129</small></span>
+    </button>
+
+    <div class="filebox editor-only">
+      <span class="ftile" id="ftile" data-ext="docx" aria-hidden="true">DOCX</span>
+      <input id="name" value="Sans titre" aria-label="Nom du fichier" autocomplete="off" spellcheck="false" maxlength="120">
+      <span class="dirty" id="dirty" hidden role="img" aria-label="Modifications non enregistrées" title="Modifications non enregistrées"></span>
+      <label class="select fmt-select" data-tip="Format d’enregistrement">
+        <svg class="i lead"><use href="#i-download"/></svg>
+        <select id="fmt" aria-label="Format d’enregistrement"></select>
+        <svg class="i sm chev"><use href="#i-chevron"/></svg>
+      </label>
+    </div>
+
     <div class="actions">
-      <button id="new-doc">Nouveau document</button>
-      <button id="new-sheet">Nouveau tableur</button>
-      <button id="open">Ouvrir</button>
+      <div class="menu editor-only" id="new-menu">
+        <button type="button" class="btn" id="new-btn" aria-haspopup="menu" aria-expanded="false">
+          <svg class="i"><use href="#i-plus"/></svg><span class="lbl">Nouveau</span><svg class="i sm chev"><use href="#i-chevron"/></svg>
+        </button>
+        <div class="menu-pop" id="new-pop" role="menu" hidden>
+          <button type="button" class="menu-item" role="menuitem" id="new-doc">
+            <span class="mi-ic doc"><svg class="i"><use href="#i-file-text"/></svg></span>
+            <span class="mi-t"><b>Nouveau document</b><small>Texte mis en forme</small></span>
+          </button>
+          <button type="button" class="menu-item" role="menuitem" id="new-sheet">
+            <span class="mi-ic sheet"><svg class="i"><use href="#i-sheet"/></svg></span>
+            <span class="mi-t"><b>Nouveau tableur</b><small>Feuilles et cellules</small></span>
+          </button>
+        </div>
+      </div>
+
+      <button type="button" class="btn editor-only" id="open" aria-label="Ouvrir un fichier">
+        <svg class="i"><use href="#i-folder-open"/></svg><span class="lbl">Ouvrir</span>
+      </button>
       <input id="file" type="file" hidden accept=".docx,.odt,.md,.html,.txt,.xlsx,.xls,.ods,.csv">
-      <select id="fmt" aria-label="Format d'enregistrement"></select>
-      <button id="save" class="primary">Enregistrer</button>
-      <select id="theme" aria-label="Thème">
-        <option value="light">Thème blanc</option>
-        <option value="dark">Thème noir</option>
-      </select>
+
+      <button type="button" class="btn primary editor-only" id="save" aria-label="Enregistrer (Ctrl+S)">
+        <svg class="i"><use href="#i-save"/></svg><span class="lbl">Enregistrer</span>
+      </button>
+
+      <span class="vsep editor-only"></span>
+
+      <button type="button" class="icon-btn" id="theme" aria-label="Changer de thème" data-tip="Changer de thème">
+        <svg class="i sun"><use href="#i-sun"/></svg>
+        <svg class="i moon"><use href="#i-moon"/></svg>
+      </button>
+      <a class="btn gh" id="gh" href="https://github.com/DaSilva129" target="_blank" rel="noopener noreferrer" aria-label="Profil GitHub de DaSilva129">
+        <svg class="i"><use href="#i-github"/></svg><span class="lbl">DaSilva129</span>
+      </a>
+      <button type="button" class="icon-btn tip-end" id="about-btn" aria-label="À propos et raccourcis" data-tip="À propos">
+        <svg class="i"><use href="#i-info"/></svg>
+      </button>
     </div>
   </header>
 
-  <div id="ribbon">
-    <button data-cmd="undo" title="Annuler">↶</button>
-    <button data-cmd="redo" title="Rétablir">↷</button>
-    <span class="sep"></span>
-    <select id="block" title="Style">
-      <option value="p">Paragraphe</option>
-      <option value="h1">Titre 1</option>
-      <option value="h2">Titre 2</option>
-      <option value="h3">Titre 3</option>
-    </select>
-    <span class="sep"></span>
-    <button data-cmd="bold" title="Gras"><b>B</b></button>
-    <button data-cmd="italic" title="Italique"><i>I</i></button>
-    <button data-cmd="underline" title="Souligné"><u>U</u></button>
-    <button data-cmd="strikeThrough" title="Barré"><s>S</s></button>
-    <span class="sep"></span>
-    <button data-cmd="justifyLeft">Gauche</button>
-    <button data-cmd="justifyCenter">Centre</button>
-    <button data-cmd="justifyRight">Droite</button>
-    <button data-cmd="justifyFull">Justifié</button>
-    <span class="sep"></span>
-    <button data-cmd="insertUnorderedList">• Liste</button>
-    <button data-cmd="insertOrderedList">1. Liste</button>
-    <span class="sep"></span>
-    <button data-cmd="removeFormat" title="Effacer la mise en forme">Effacer</button>
+  <!-- ====================== Ruban du document ====================== -->
+  <div id="ribbon" class="editor-only" role="toolbar" aria-label="Mise en forme">
+    <div class="grp">
+      <button type="button" class="tb" data-cmd="undo" data-tip="Annuler · Ctrl+Z" aria-label="Annuler"><svg class="i"><use href="#i-undo"/></svg></button>
+      <button type="button" class="tb" data-cmd="redo" data-tip="Rétablir · Ctrl+Y" aria-label="Rétablir"><svg class="i"><use href="#i-redo"/></svg></button>
+    </div>
+
+    <div class="grp">
+      <label class="select sm" data-tip="Style de paragraphe">
+        <svg class="i lead"><use href="#i-heading"/></svg>
+        <select id="block" aria-label="Style de paragraphe">
+          <option value="p">Paragraphe</option>
+          <option value="h1">Titre 1</option>
+          <option value="h2">Titre 2</option>
+          <option value="h3">Titre 3</option>
+        </select>
+        <svg class="i sm chev"><use href="#i-chevron"/></svg>
+      </label>
+    </div>
+
+    <div class="grp">
+      <button type="button" class="tb" data-cmd="bold" data-tip="Gras · Ctrl+B" aria-label="Gras"><svg class="i"><use href="#i-bold"/></svg></button>
+      <button type="button" class="tb" data-cmd="italic" data-tip="Italique · Ctrl+I" aria-label="Italique"><svg class="i"><use href="#i-italic"/></svg></button>
+      <button type="button" class="tb" data-cmd="underline" data-tip="Souligné · Ctrl+U" aria-label="Souligné"><svg class="i"><use href="#i-underline"/></svg></button>
+      <button type="button" class="tb" data-cmd="strikeThrough" data-tip="Barré" aria-label="Barré"><svg class="i"><use href="#i-strike"/></svg></button>
+      <button type="button" class="tb" data-cmd="superscript" data-tip="Exposant" aria-label="Exposant"><svg class="i"><use href="#i-sup"/></svg></button>
+      <button type="button" class="tb" data-cmd="subscript" data-tip="Indice" aria-label="Indice"><svg class="i"><use href="#i-sub"/></svg></button>
+    </div>
+
+    <div class="grp">
+      <button type="button" class="tb" data-cmd="justifyLeft" data-tip="Aligner à gauche" aria-label="Aligner à gauche"><svg class="i"><use href="#i-align-left"/></svg></button>
+      <button type="button" class="tb" data-cmd="justifyCenter" data-tip="Centrer" aria-label="Centrer"><svg class="i"><use href="#i-align-center"/></svg></button>
+      <button type="button" class="tb" data-cmd="justifyRight" data-tip="Aligner à droite" aria-label="Aligner à droite"><svg class="i"><use href="#i-align-right"/></svg></button>
+      <button type="button" class="tb" data-cmd="justifyFull" data-tip="Justifier" aria-label="Justifier"><svg class="i"><use href="#i-align-justify"/></svg></button>
+    </div>
+
+    <div class="grp">
+      <button type="button" class="tb" data-cmd="insertUnorderedList" data-tip="Liste à puces" aria-label="Liste à puces"><svg class="i"><use href="#i-list"/></svg></button>
+      <button type="button" class="tb" data-cmd="insertOrderedList" data-tip="Liste numérotée" aria-label="Liste numérotée"><svg class="i"><use href="#i-list-ol"/></svg></button>
+      <button type="button" class="tb" data-cmd="outdent" data-tip="Diminuer le retrait" aria-label="Diminuer le retrait"><svg class="i"><use href="#i-outdent"/></svg></button>
+      <button type="button" class="tb" data-cmd="indent" data-tip="Augmenter le retrait" aria-label="Augmenter le retrait"><svg class="i"><use href="#i-indent"/></svg></button>
+    </div>
+
+    <div class="grp">
+      <button type="button" class="tb" data-act="link" data-tip="Insérer un lien" aria-label="Insérer un lien"><svg class="i"><use href="#i-link"/></svg></button>
+      <button type="button" class="tb" data-act="table" data-tip="Insérer un tableau" aria-label="Insérer un tableau"><svg class="i"><use href="#i-table"/></svg></button>
+      <button type="button" class="tb" data-cmd="insertHorizontalRule" data-tip="Ligne de séparation" aria-label="Ligne de séparation"><svg class="i"><use href="#i-hr"/></svg></button>
+    </div>
+
+    <div class="grp">
+      <button type="button" class="tb" data-cmd="removeFormat" data-tip="Effacer la mise en forme" aria-label="Effacer la mise en forme"><svg class="i"><use href="#i-eraser"/></svg></button>
+      <button type="button" class="tb" data-act="print" data-tip="Imprimer" aria-label="Imprimer"><svg class="i"><use href="#i-printer"/></svg></button>
+    </div>
   </div>
 
-  <div id="fxbar" hidden>
+  <!-- Barre de formule du tableur -->
+  <div id="fxbar" class="editor-only" hidden>
     <span id="ref">A1</span>
-    <input id="fx" autocomplete="off" spellcheck="false" aria-label="Contenu de la cellule">
+    <span class="fxl" aria-hidden="true">fx</span>
+    <input id="fx" autocomplete="off" spellcheck="false" aria-label="Contenu de la cellule" placeholder="Valeur, texte ou =formule">
   </div>
 
+  <!-- ====================== Zone centrale ====================== -->
   <main id="stage">
-    <div id="doc-view"><div id="page" contenteditable="true" spellcheck="true" aria-label="Document"></div></div>
-    <div id="sheet-view" hidden><table id="grid"></table></div>
+
+    <!-- Accueil -->
+    <section id="home" class="home" aria-label="Accueil">
+      <div class="home-inner">
+
+        <div class="hero">
+          <div class="hero-logo">
+            <img src="logo.png" alt="Logo de DaSilva129 : silhouette à capuche devant un ordinateur portable" width="640" height="640">
+          </div>
+          <p class="eyebrow">// éditeur auto-hébergé</p>
+          <h1>Calame</h1>
+          <p class="typed" aria-label="Écrire, calculer, convertir"><span class="prompt" aria-hidden="true">&gt;</span><span class="txt" aria-hidden="true">écrire · calculer · convertir</span><span class="caret" aria-hidden="true"></span></p>
+          <p class="lead">Rédige des documents, remplis des tableurs et convertis tes fichiers d’un format à l’autre, directement depuis ton navigateur. Léger, rapide et sans compte.</p>
+        </div>
+
+        <button type="button" class="resume" id="resume" hidden>
+          <span class="ftile" id="resume-tile" data-ext="docx" aria-hidden="true">DOCX</span>
+          <span class="resume-t"><small>Reprendre où tu t’es arrêté</small><b id="resume-name">Sans titre</b></span>
+          <svg class="i"><use href="#i-arrow"/></svg>
+        </button>
+
+        <div class="cards">
+          <button type="button" class="card" id="card-doc">
+            <span class="card-ic doc"><svg class="i lg"><use href="#i-file-text"/></svg></span>
+            <span class="card-t">Nouveau document</span>
+            <span class="card-s">Page A4, titres, listes, tableaux, liens… Export en DOCX, ODT, Markdown, HTML ou TXT.</span>
+            <svg class="i card-go"><use href="#i-arrow"/></svg>
+          </button>
+          <button type="button" class="card" id="card-sheet">
+            <span class="card-ic sheet"><svg class="i lg"><use href="#i-sheet"/></svg></span>
+            <span class="card-t">Nouveau tableur</span>
+            <span class="card-s">Plusieurs feuilles, saisie rapide au clavier, export en XLSX, ODS ou CSV.</span>
+            <svg class="i card-go"><use href="#i-arrow"/></svg>
+          </button>
+          <button type="button" class="card" id="card-open">
+            <span class="card-ic open"><svg class="i lg"><use href="#i-folder-open"/></svg></span>
+            <span class="card-t">Ouvrir un fichier</span>
+            <span class="card-s">Choisis un fichier ou glisse-le n’importe où sur cette page pour le modifier.</span>
+            <svg class="i card-go"><use href="#i-arrow"/></svg>
+          </button>
+        </div>
+
+
+        <div class="formats" aria-label="Formats pris en charge">
+          <div class="fgroup">
+            <h3>Documents</h3>
+            <span class="chip" data-ext="docx">DOCX</span>
+            <span class="chip" data-ext="odt">ODT</span>
+            <span class="chip" data-ext="md">MD</span>
+            <span class="chip" data-ext="html">HTML</span>
+            <span class="chip" data-ext="txt">TXT</span>
+          </div>
+          <div class="fgroup">
+            <h3>Tableurs</h3>
+            <span class="chip" data-ext="xlsx">XLSX</span>
+            <span class="chip" data-ext="xls" title="Lecture seule">XLS<em>lecture</em></span>
+            <span class="chip" data-ext="ods">ODS</span>
+            <span class="chip" data-ext="csv">CSV</span>
+          </div>
+        </div>
+
+        <div class="features">
+          <div class="feature">
+            <span class="f-ic"><svg class="i"><use href="#i-server"/></svg></span>
+            <b>Auto-hébergé</b>
+            <p>Une commande Docker et l’éditeur tourne sur ton propre serveur.</p>
+          </div>
+          <div class="feature">
+            <span class="f-ic"><svg class="i"><use href="#i-repeat"/></svg></span>
+            <b>Conversion à la volée</b>
+            <p>DOCX, ODT, Markdown, XLSX, ODS, CSV… d’un format à l’autre en un clic.</p>
+          </div>
+          <div class="feature">
+            <span class="f-ic"><svg class="i"><use href="#i-shield"/></svg></span>
+            <b>Rien n’est conservé</b>
+            <p>Les fichiers sont convertis à la volée : aucune copie n’est stockée sur le serveur.</p>
+          </div>
+          <div class="feature">
+            <span class="f-ic"><svg class="i"><use href="#i-code"/></svg></span>
+            <b>Open source</b>
+            <p>Code libre sous licence MIT, à retrouver sur GitHub.</p>
+          </div>
+        </div>
+
+        <div class="author">
+          <img class="author-logo" src="logo-icon.png" alt="" width="64" height="64">
+          <div class="author-txt">
+            <span class="eyebrow">Créé par</span>
+            <b>DaSilva129</b>
+            <span>Projet open source · licence MIT</span>
+          </div>
+          <div class="author-links">
+            <a class="btn primary" href="https://github.com/DaSilva129" target="_blank" rel="noopener noreferrer"><svg class="i"><use href="#i-github"/></svg>Profil GitHub</a>
+            <a class="btn" href="https://github.com/DaSilva129/DaSilva129-Calame" target="_blank" rel="noopener noreferrer"><svg class="i"><use href="#i-code"/></svg>Code source</a>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Document -->
+    <div id="doc-view" class="editor-only"><div id="page" contenteditable="true" spellcheck="true" aria-label="Document"></div></div>
+
+    <!-- Tableur -->
+    <div id="sheet-view" class="editor-only" hidden><table id="grid"></table></div>
   </main>
 
-  <nav id="tabs" hidden></nav>
+  <nav id="tabs" class="editor-only" aria-label="Feuilles" hidden></nav>
 
-  <footer>
-    <span id="msg"></span>
+  <!-- ====================== Barre d'état ====================== -->
+  <footer class="statusbar">
+    <span class="msg" id="msg" data-kind="info"><i class="dot"></i><span id="msg-t">Prêt</span></span>
     <span class="grow"></span>
-    <span id="info"></span>
-    <label>Zoom <input id="zoom" type="range" min="50" max="200" step="10" value="100"> <span id="zoomv">100 %</span></label>
+    <span id="info" class="editor-only"></span>
+    <div class="zoom editor-only">
+      <button type="button" id="zoom-out" aria-label="Zoom arrière"><svg class="i sm"><use href="#i-minus"/></svg></button>
+      <input id="zoom" type="range" min="50" max="200" step="10" value="100" aria-label="Zoom">
+      <button type="button" id="zoom-in" aria-label="Zoom avant"><svg class="i sm"><use href="#i-plus"/></svg></button>
+      <span id="zoomv">100 %</span>
+    </div>
+    <a class="credit" href="https://github.com/DaSilva129" target="_blank" rel="noopener noreferrer" aria-label="Créé par DaSilva129 — GitHub">
+      <img src="logo-icon.png" alt="" width="20" height="20"><span>DaSilva129</span><svg class="i sm"><use href="#i-github"/></svg>
+    </a>
   </footer>
 
-  <script src="app.js"></script>
+  <!-- ====================== Fenêtres ====================== -->
+  <dialog id="about" class="dlg">
+    <div class="dlg-body">
+      <button type="button" class="icon-btn dlg-x" data-close aria-label="Fermer"><svg class="i"><use href="#i-x"/></svg></button>
+      <div class="about-head">
+        <div class="about-logo"><img src="logo.png" alt="Logo DaSilva129" width="640" height="640"></div>
+        <h2>Calame <small>v1.0.0</small></h2>
+        <p>Éditeur léger de documents et de tableurs à héberger soi-même.<br>Conçu et développé par <b>DaSilva129</b>.</p>
+        <div class="about-links">
+          <a class="btn primary" href="https://github.com/DaSilva129" target="_blank" rel="noopener noreferrer"><svg class="i"><use href="#i-github"/></svg>Profil GitHub</a>
+          <a class="btn" href="https://github.com/DaSilva129/DaSilva129-Calame" target="_blank" rel="noopener noreferrer"><svg class="i"><use href="#i-code"/></svg>Code source</a>
+        </div>
+      </div>
+      <h3 class="dlg-h"><svg class="i sm"><use href="#i-keyboard"/></svg>Raccourcis</h3>
+      <ul class="kbd-list">
+        <li><span>Enregistrer</span><span><kbd>Ctrl</kbd><kbd>S</kbd></span></li>
+        <li><span>Gras · Italique · Souligné</span><span><kbd>Ctrl</kbd><kbd>B</kbd> <kbd>I</kbd> <kbd>U</kbd></span></li>
+        <li><span>Annuler · Rétablir</span><span><kbd>Ctrl</kbd><kbd>Z</kbd> <kbd>Ctrl</kbd><kbd>Y</kbd></span></li>
+        <li><span>Tableur : modifier une cellule</span><span><kbd>F2</kbd> ou double-clic</span></li>
+        <li><span>Tableur : se déplacer</span><span><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd> <kbd>Tab</kbd> <kbd>Entrée</kbd></span></li>
+        <li><span>Tableur : vider une cellule</span><span><kbd>Suppr</kbd></span></li>
+      </ul>
+      <p class="about-foot">Licence MIT · © DaSilva129</p>
+    </div>
+  </dialog>
+
+  <dialog id="confirm" class="dlg dlg-sm">
+    <form method="dialog" class="dlg-body">
+      <div class="dlg-ic"><svg class="i lg"><use href="#i-alert"/></svg></div>
+      <h2>Modifications non enregistrées</h2>
+      <p>Si tu continues, les changements en cours seront perdus.</p>
+      <div class="dlg-actions">
+        <button class="btn" value="cancel">Annuler</button>
+        <button class="btn danger" value="ok">Continuer sans enregistrer</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="link-dlg" class="dlg dlg-sm">
+    <form method="dialog" id="link-form" class="dlg-body">
+      <h2 class="with-ic"><svg class="i"><use href="#i-link"/></svg>Insérer un lien</h2>
+      <label class="field">
+        <span>Adresse du lien</span>
+        <input id="link-url" type="text" placeholder="https://exemple.fr" autocomplete="off" spellcheck="false">
+      </label>
+      <div class="dlg-actions">
+        <button type="button" class="btn danger" id="link-remove" hidden><svg class="i"><use href="#i-unlink"/></svg>Retirer</button>
+        <span class="grow"></span>
+        <button type="button" class="btn" data-close>Annuler</button>
+        <button type="submit" class="btn primary">Valider</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toasts" aria-live="polite"></div>
+
+  <div id="drop" class="drop" hidden>
+    <div class="drop-card">
+      <svg class="i lg"><use href="#i-upload"/></svg>
+      <b>Dépose ton fichier ici</b>
+      <span>DOCX, ODT, MD, HTML, TXT, XLSX, XLS, ODS ou CSV</span>
+    </div>
+  </div>
+
 </body>
 </html>
