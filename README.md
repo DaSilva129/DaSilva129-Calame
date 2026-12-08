@@ -86,13 +86,49 @@ Connectez-vous au serveur en SSH, puis exécutez cette unique commande :
 git clone https://github.com/DaSilva129/DaSilva129-Calame.git && cd DaSilva129-Calame && docker compose up -d --build
 ```
 
-L’application sera démarrée avec Docker Compose.
+L’application démarre avec Docker Compose.
 
 ## Accès
 
-Ouvrez dans votre navigateur :
+Le conteneur n’écoute que sur `127.0.0.1:3000` (voir `docker-compose.yml`) : il n’est pas exposé directement sur Internet. Le HTTPS et le nom de domaine sont assurés par un reverse proxy placé devant (nginx, Caddy…), qui transmet les requêtes à `http://127.0.0.1:3000`.
 
-`http://IP_DE_VOTRE_SERVEUR:3000`
+Pour vérifier que l’application répond sur le serveur :
+
+```bash
+curl -s http://127.0.0.1:3000/healthz
+```
+
+La réponse attendue est `{"ok":true}`.
+
+## Mise à jour
+
+Depuis le dossier du projet sur le serveur, exécutez :
+
+```bash
+git pull && docker compose up -d --build
+```
+
+`git pull` récupère les dernières modifications, et `docker compose up -d --build` reconstruit l’image puis redémarre le conteneur. Aucune donnée n’est perdue : Calame ne conserve aucun fichier sur le serveur, et les préférences de chacun restent dans son navigateur.
+
+Si `git pull` refuse la mise à jour parce que des fichiers ont été modifiés directement sur le serveur, la commande suivante remplace ces modifications par la version du dépôt, puis reconstruit l’application :
+
+```bash
+git fetch && git reset --hard @{u} && docker compose up -d --build
+```
+
+Pour vérifier la mise à jour :
+
+```bash
+docker compose ps && curl -s http://127.0.0.1:3000/healthz
+```
+
+Pour libérer l’espace occupé par les anciennes images :
+
+```bash
+docker image prune -f
+```
+
+Si Calame a été installé à partir d’une archive ZIP (sans Git), il n’y a pas de dépôt à mettre à jour. Arrêtez d’abord l’ancienne version avec `docker compose down` dans son dossier, puis réinstallez avec la commande d’installation ci-dessus.
 
 ## Développement
 
