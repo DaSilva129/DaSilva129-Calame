@@ -1,0 +1,747 @@
+<!doctype html>
+<html lang="fr" data-theme="white" data-accent="blue">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="description" content="Calame : éditeur de documents, tableurs, lecteurs PDF et PowerPoint, convertisseur. Créé par DaSilva129">
+  <meta name="author" content="DaSilva129">
+  <meta name="theme-color" content="#ffffff">
+  <title>Calame · DaSilva129</title>
+  <link rel="icon" type="image/png" href="logo-icon.png">
+  <link rel="apple-touch-icon" href="logo-icon.png">
+  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="pro.css?v=4">
+  <!-- Chargé dans <head> : le thème et l'accent sont appliqués avant le premier affichage (pas de flash) -->
+  <script src="app.js?v=4"></script>
+  <script src="formula.js?v=3" defer></script>
+  <script src="docx.js?v=3" defer></script>
+  <script src="word.js?v=3" defer></script>
+  <script src="sheet.js?v=3" defer></script>
+  <script src="reader.js?v=4" defer></script>
+  <script src="slides.js?v=1" defer></script>
+  <script src="tools.js?v=4" defer></script>
+  <script src="settings.js?v=1" defer></script>
+</head>
+<body data-view="home" data-mode="doc" data-tab="home">
+
+  <!-- ====================== Icônes (sprite SVG) ====================== -->
+  <svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <symbol id="i-file-text" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><line x1="10" y1="9" x2="8" y2="9"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><polyline points="13 2 13 9 20 9"/></symbol>
+    <symbol id="i-sheet" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 3v18"/></symbol>
+    <symbol id="i-folder-open" viewBox="0 0 24 24"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/></symbol>
+    <symbol id="i-save" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></symbol>
+    <symbol id="i-github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></symbol>
+    <symbol id="i-bold" viewBox="0 0 24 24"><path d="M6 4h8a4 4 0 0 1 4 4 4 4 0 0 1-4 4H6z"/><path d="M6 12h9a4 4 0 0 1 4 4 4 4 0 0 1-4 4H6z"/></symbol>
+    <symbol id="i-italic" viewBox="0 0 24 24"><line x1="19" y1="4" x2="10" y2="4"/><line x1="14" y1="20" x2="5" y2="20"/><line x1="15" y1="4" x2="9" y2="20"/></symbol>
+    <symbol id="i-underline" viewBox="0 0 24 24"><path d="M6 3v7a6 6 0 0 0 6 6 6 6 0 0 0 6-6V3"/><line x1="4" y1="21" x2="20" y2="21"/></symbol>
+    <symbol id="i-strike" viewBox="0 0 24 24"><path d="M16 4H9a3 3 0 0 0-2.83 4"/><path d="M14 12a4 4 0 0 1 0 8H6"/><line x1="4" y1="12" x2="20" y2="12"/></symbol>
+    <symbol id="i-sup" viewBox="0 0 24 24"><path d="m4 19 8-8"/><path d="m12 19-8-8"/><path d="M20 12h-4c0-1.5.442-2 1.5-2.5S20 8.334 20 7.002c0-.472-.17-.93-.484-1.29a2.105 2.105 0 0 0-2.617-.436c-.42.239-.738.614-.899 1.06"/></symbol>
+    <symbol id="i-sub" viewBox="0 0 24 24"><path d="m4 5 8 8"/><path d="m12 5-8 8"/><path d="M20 19h-4c0-1.5.44-2 1.5-2.5S20 15.33 20 14c0-.47-.17-.93-.48-1.29a2.11 2.11 0 0 0-2.62-.44c-.42.24-.74.62-.9 1.07"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11"/></symbol>
+    <symbol id="i-redo" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5v0A5.5 5.5 0 0 0 9.5 20H13"/></symbol>
+    <symbol id="i-align-left" viewBox="0 0 24 24"><line x1="17" y1="10" x2="3" y2="10"/><line x1="21" y1="6" x2="3" y2="6"/><line x1="21" y1="14" x2="3" y2="14"/><line x1="17" y1="18" x2="3" y2="18"/></symbol>
+    <symbol id="i-align-center" viewBox="0 0 24 24"><line x1="18" y1="10" x2="6" y2="10"/><line x1="21" y1="6" x2="3" y2="6"/><line x1="21" y1="14" x2="3" y2="14"/><line x1="18" y1="18" x2="6" y2="18"/></symbol>
+    <symbol id="i-align-right" viewBox="0 0 24 24"><line x1="21" y1="10" x2="7" y2="10"/><line x1="21" y1="6" x2="3" y2="6"/><line x1="21" y1="14" x2="3" y2="14"/><line x1="21" y1="18" x2="7" y2="18"/></symbol>
+    <symbol id="i-align-justify" viewBox="0 0 24 24"><line x1="21" y1="10" x2="3" y2="10"/><line x1="21" y1="6" x2="3" y2="6"/><line x1="21" y1="14" x2="3" y2="14"/><line x1="21" y1="18" x2="3" y2="18"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></symbol>
+    <symbol id="i-list-ol" viewBox="0 0 24 24"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 6h1v4"/><path d="M4 10h2"/><path d="M6 18H4c0-1 2-2 2-3s-1-1.5-2-1"/></symbol>
+    <symbol id="i-list-check" viewBox="0 0 24 24"><rect x="3" y="4" width="6" height="6" rx="1"/><polyline points="4 7 5 8 7 6"/><line x1="13" y1="7" x2="21" y2="7"/><rect x="3" y="14" width="6" height="6" rx="1"/><line x1="13" y1="17" x2="21" y2="17"/></symbol>
+    <symbol id="i-indent" viewBox="0 0 24 24"><polyline points="3 8 7 12 3 16"/><line x1="21" y1="12" x2="11" y2="12"/><line x1="21" y1="6" x2="11" y2="6"/><line x1="21" y1="18" x2="11" y2="18"/></symbol>
+    <symbol id="i-outdent" viewBox="0 0 24 24"><polyline points="7 8 3 12 7 16"/><line x1="21" y1="12" x2="11" y2="12"/><line x1="21" y1="6" x2="11" y2="6"/><line x1="21" y1="18" x2="11" y2="18"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+    <symbol id="i-unlink" viewBox="0 0 24 24"><path d="m18.84 12.25 1.72-1.71a5.004 5.004 0 0 0-.12-7.07 5.006 5.006 0 0 0-6.95 0l-1.72 1.71"/><path d="m5.17 11.75-1.71 1.71a5.004 5.004 0 0 0 .12 7.07 5.006 5.006 0 0 0 6.95 0l1.71-1.71"/><line x1="8" y1="2" x2="8" y2="5"/><line x1="2" y1="8" x2="5" y2="8"/><line x1="16" y1="19" x2="16" y2="22"/><line x1="19" y1="16" x2="22" y2="16"/></symbol>
+    <symbol id="i-table" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 3v18"/><path d="M3 9h18"/><path d="M3 15h18"/></symbol>
+    <symbol id="i-hr" viewBox="0 0 24 24"><line x1="3" y1="12" x2="21" y2="12"/><polyline points="8 8 12 4 16 8"/><polyline points="16 16 12 20 8 16"/></symbol>
+    <symbol id="i-eraser" viewBox="0 0 24 24"><path d="M4 7V4h16v3"/><path d="M5 20h6"/><path d="M13 4 8 20"/><path d="m15 15 5 5"/><path d="m20 15-5 5"/></symbol>
+    <symbol id="i-printer" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></symbol>
+    <symbol id="i-heading" viewBox="0 0 24 24"><path d="M6 12h12"/><path d="M6 20V4"/><path d="M18 20V4"/></symbol>
+    <symbol id="i-hash" viewBox="0 0 24 24"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/></symbol>
+    <symbol id="i-server" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></symbol>
+    <symbol id="i-repeat" viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></symbol>
+    <symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="6" y1="9" x2="6.01" y2="9"/><line x1="10" y1="9" x2="10.01" y2="9"/><line x1="14" y1="9" x2="14.01" y2="9"/><line x1="18" y1="9" x2="18.01" y2="9"/><line x1="8" y1="15" x2="16" y2="15"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+    <symbol id="i-pagebreak" viewBox="0 0 24 24"><line x1="3" y1="12" x2="21" y2="12" stroke-dasharray="3 3"/><polyline points="9 6 12 3 15 6"/><polyline points="9 18 12 21 15 18"/></symbol>
+    <symbol id="i-fill" viewBox="0 0 24 24"><path d="m19 11-8-8-8.6 8.6a2 2 0 0 0 0 2.8l5.2 5.2a2 2 0 0 0 2.8 0z"/><path d="M5 2l5 5"/><path d="M2 13h15"/></symbol>
+    <symbol id="i-tool" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></symbol>
+    <symbol id="i-sigma" viewBox="0 0 24 24"><path d="M18 4H6l6 8-6 8h12"/></symbol>
+    <symbol id="i-fx" viewBox="0 0 24 24"><path d="M9 4c-2 0-3 1-3 3v10c0 2-1 3-3 3"/><path d="M14 8l4 8"/><path d="M18 8l-4 8"/><path d="M9 11h5"/></symbol>
+    <symbol id="i-sort-asc" viewBox="0 0 24 24"><path d="M11 5h10"/><path d="M11 9h7"/><path d="M11 13h4"/><path d="M3 4v16"/><path d="m7 16-4 4-4-4"/></symbol>
+    <symbol id="i-sort-desc" viewBox="0 0 24 24"><path d="M11 5h4"/><path d="M11 9h7"/><path d="M11 13h10"/><path d="M3 4v16"/><path d="m7 16-4 4-4-4"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></symbol>
+    <symbol id="i-freeze" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="8" x2="21" y2="8" stroke-width="3"/></symbol>
+    <symbol id="i-row-add" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 12h18"/><path d="M12 9v6M9 12h6" /></symbol>
+    <symbol id="i-col-add" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 3v18"/><path d="M9 12h6M12 9v6"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+    <symbol id="i-fullscreen" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></symbol>
+    <symbol id="i-select" viewBox="0 0 24 24"><path d="M5 3l14 8-6 2-2 6z"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol>
+    <symbol id="i-highlight" viewBox="0 0 24 24"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></symbol>
+    <symbol id="i-text" viewBox="0 0 24 24"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></symbol>
+    <symbol id="i-note" viewBox="0 0 24 24"><path d="M15.5 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8.5L15.5 3z"/><polyline points="15 3 15 9 21 9"/></symbol>
+    <symbol id="i-rect" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="1"/></symbol>
+    <symbol id="i-ellipse" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="9" ry="6"/></symbol>
+    <symbol id="i-arrow-line" viewBox="0 0 24 24"><line x1="4" y1="20" x2="20" y2="4"/><polyline points="10 4 20 4 20 14"/></symbol>
+    <symbol id="i-brush" viewBox="0 0 24 24"><path d="M3 21c3-1 5-3 6-6"/><path d="M14 4l6 6-8 8c-1-3-3-5-6-6z"/></symbol>
+    <symbol id="i-signature" viewBox="0 0 24 24"><path d="M3 17c2-4 3-8 5-8s1 4 2 4 2-5 4-5 1 3 2 3 2-2 3-2"/><line x1="3" y1="21" x2="21" y2="21"/></symbol>
+    <symbol id="i-rotate" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></symbol>
+    <symbol id="i-page-add" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M12 11v6M9 14h6"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><line x1="4" y1="20" x2="20" y2="20"/><rect x="6" y="11" width="3" height="7"/><rect x="11" y="6" width="3" height="12"/><rect x="16" y="13" width="3" height="5"/></symbol>
+    <symbol id="i-cursor-text" viewBox="0 0 24 24"><path d="M5 3h14"/><path d="M5 21h14"/><path d="M12 3v18"/></symbol>
+    <symbol id="i-lay-scroll" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="8" rx="1.5"/><rect x="6" y="14" width="12" height="8" rx="1.5"/></symbol>
+    <symbol id="i-lay-one" viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="1.5"/></symbol>
+    <symbol id="i-lay-two" viewBox="0 0 24 24"><rect x="2.5" y="4" width="8.5" height="16" rx="1.5"/><rect x="13" y="4" width="8.5" height="16" rx="1.5"/></symbol>
+    <symbol id="i-contrast" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></symbol>
+    <symbol id="i-volume" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.7" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-slides" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="13" rx="2"/><path d="M8 21h8M12 16v5"/><path d="M6.5 12V9.5M10 12V7M13.5 12v-3M17 12V8"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></symbol>
+  </svg>
+
+  <!-- ====================== Barre supérieure ====================== -->
+  <header class="topbar">
+    <button type="button" class="brand" id="brand" aria-label="Retour à l’accueil" data-tip="Accueil">
+      <img src="logo-icon.png" alt="" width="32" height="32">
+      <span class="brand-text"><b>Calame</b></span>
+    </button>
+
+    <div class="filebox editor-only">
+      <span class="ftile" id="ftile" data-ext="docx" aria-hidden="true">DOCX</span>
+      <input id="name" value="Sans titre" aria-label="Nom du fichier" autocomplete="off" spellcheck="false" maxlength="120">
+      <span class="dirty" id="dirty" hidden role="img" aria-label="Modifications non enregistrées" title="Modifications non enregistrées"></span>
+      <label class="select fmt-select" data-tip="Format d’enregistrement">
+        <select id="fmt" aria-label="Format d’enregistrement"></select>
+        <svg class="i sm chev"><use href="#i-chevron"/></svg>
+      </label>
+    </div>
+
+    <div class="actions">
+      <div class="menu editor-only" id="new-menu">
+        <button type="button" class="btn" id="new-btn" aria-haspopup="menu" aria-expanded="false">
+          <svg class="i"><use href="#i-plus"/></svg><span class="lbl">Nouveau</span><svg class="i sm chev"><use href="#i-chevron"/></svg>
+        </button>
+        <div class="menu-pop" id="new-pop" role="menu" hidden>
+          <button type="button" class="menu-item" role="menuitem" id="new-doc">
+            <span class="mi-ic"><svg class="i"><use href="#i-file-text"/></svg></span>
+            <span class="mi-t"><b>Nouveau document</b><small>Texte mis en forme</small></span>
+          </button>
+          <button type="button" class="menu-item" role="menuitem" id="new-sheet">
+            <span class="mi-ic"><svg class="i"><use href="#i-sheet"/></svg></span>
+            <span class="mi-t"><b>Nouveau tableur</b><small>Formules, styles, feuilles</small></span>
+          </button>
+        </div>
+      </div>
+
+      <button type="button" class="btn" id="open" aria-label="Ouvrir un fichier">
+        <svg class="i"><use href="#i-folder-open"/></svg><span class="lbl">Ouvrir</span>
+      </button>
+      <input id="file" type="file" hidden accept=".docx,.odt,.md,.html,.txt,.xlsx,.xls,.ods,.csv,.tsv,.pdf,.pptx">
+
+      <button type="button" class="btn" id="tools-btn" aria-label="Convertisseur et outils PDF" data-tip="Convertisseur et outils PDF">
+        <svg class="i"><use href="#i-tool"/></svg><span class="lbl">Outils</span>
+      </button>
+
+      <button type="button" class="btn primary editor-only" id="save" aria-label="Enregistrer (Ctrl+S)">
+        <svg class="i"><use href="#i-save"/></svg><span class="lbl">Enregistrer</span>
+      </button>
+
+      <span class="vsep"></span>
+
+      <button type="button" class="icon-btn tip-end" id="prefs-btn" aria-label="Préférences" data-tip="Préférences">
+        <svg class="i"><use href="#i-sliders"/></svg>
+      </button>
+      <button type="button" class="icon-btn tip-end" id="about-btn" aria-label="À propos et raccourcis" data-tip="À propos et raccourcis">
+        <svg class="i"><use href="#i-info"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ====================== Ruban (onglets) ====================== -->
+  <div id="ribbon" class="editor-only" role="toolbar" aria-label="Ruban">
+    <div class="rtabs" role="tablist">
+      <button type="button" class="rtab" role="tab" data-m="doc" data-tab="home">Accueil</button>
+      <button type="button" class="rtab" role="tab" data-m="doc" data-tab="insert">Insertion</button>
+      <button type="button" class="rtab" role="tab" data-m="doc" data-tab="layout">Mise en page</button>
+      <button type="button" class="rtab" role="tab" data-m="doc" data-tab="review">Révision</button>
+      <button type="button" class="rtab" role="tab" data-m="doc" data-tab="view">Affichage</button>
+      <button type="button" class="rtab" role="tab" data-m="sheet" data-tab="home">Accueil</button>
+      <button type="button" class="rtab" role="tab" data-m="sheet" data-tab="insert">Insertion</button>
+      <button type="button" class="rtab" role="tab" data-m="sheet" data-tab="formulas">Formules</button>
+      <button type="button" class="rtab" role="tab" data-m="sheet" data-tab="data">Données</button>
+      <button type="button" class="rtab" role="tab" data-m="sheet" data-tab="view">Affichage</button>
+    </div>
+
+    <!-- Document : Accueil -->
+    <div class="rp" data-m="doc" data-tab="home">
+      <div class="grp">
+        <button type="button" class="tb" data-act="undo" data-tip="Annuler · Ctrl+Z" aria-label="Annuler"><svg class="i"><use href="#i-undo"/></svg></button>
+        <button type="button" class="tb" data-act="redo" data-tip="Rétablir · Ctrl+Y" aria-label="Rétablir"><svg class="i"><use href="#i-redo"/></svg></button>
+      </div>
+      <div class="grp">
+        <label class="select sm" data-tip="Style de paragraphe">
+          <svg class="i lead"><use href="#i-heading"/></svg>
+          <select id="w-style" aria-label="Style de paragraphe">
+            <option value="p">Normal</option>
+            <option value="h1">Titre 1</option>
+            <option value="h2">Titre 2</option>
+            <option value="h3">Titre 3</option>
+            <option value="h4">Titre 4</option>
+            <option value="h5">Titre 5</option>
+            <option value="h6">Titre 6</option>
+            <option value="blockquote">Citation</option>
+            <option value="pre">Code</option>
+            <option value="caption">Légende</option>
+          </select>
+          <svg class="i sm chev"><use href="#i-chevron"/></svg>
+        </label>
+      </div>
+      <div class="grp">
+        <select class="pro-sel" id="w-font" aria-label="Police" data-tip="Police"></select>
+        <select class="pro-sel" id="w-size" aria-label="Taille du texte" data-tip="Taille du texte"></select>
+      </div>
+      <div class="grp">
+        <button type="button" class="tb" data-cmd="bold" data-tip="Gras · Ctrl+B" aria-label="Gras"><svg class="i"><use href="#i-bold"/></svg></button>
+        <button type="button" class="tb" data-cmd="italic" data-tip="Italique · Ctrl+I" aria-label="Italique"><svg class="i"><use href="#i-italic"/></svg></button>
+        <button type="button" class="tb" data-cmd="underline" data-tip="Souligné · Ctrl+U" aria-label="Souligné"><svg class="i"><use href="#i-underline"/></svg></button>
+        <button type="button" class="tb" data-cmd="strikeThrough" data-tip="Barré" aria-label="Barré"><svg class="i"><use href="#i-strike"/></svg></button>
+        <button type="button" class="tb" data-cmd="superscript" data-tip="Exposant" aria-label="Exposant"><svg class="i"><use href="#i-sup"/></svg></button>
+        <button type="button" class="tb" data-cmd="subscript" data-tip="Indice" aria-label="Indice"><svg class="i"><use href="#i-sub"/></svg></button>
+      </div>
+      <div class="grp">
+        <label class="tb tb-col" data-tip="Couleur du texte" aria-label="Couleur du texte"><b>A</b><span class="bar" id="w-fc-bar"></span><input type="color" id="w-fc" value="#000000" tabindex="-1"></label>
+        <label class="tb tb-col" data-tip="Surlignage" aria-label="Surlignage"><b class="hl">A</b><span class="bar" id="w-hl-bar"></span><input type="color" id="w-hl" value="#fff176" tabindex="-1"></label>
+      </div>
+      <div class="grp">
+        <button type="button" class="tb" data-cmd="justifyLeft" data-tip="Aligner à gauche" aria-label="Aligner à gauche"><svg class="i"><use href="#i-align-left"/></svg></button>
+        <button type="button" class="tb" data-cmd="justifyCenter" data-tip="Centrer" aria-label="Centrer"><svg class="i"><use href="#i-align-center"/></svg></button>
+        <button type="button" class="tb" data-cmd="justifyRight" data-tip="Aligner à droite" aria-label="Aligner à droite"><svg class="i"><use href="#i-align-right"/></svg></button>
+        <button type="button" class="tb" data-cmd="justifyFull" data-tip="Justifier" aria-label="Justifier"><svg class="i"><use href="#i-align-justify"/></svg></button>
+      </div>
+      <div class="grp">
+        <button type="button" class="tb" data-cmd="insertUnorderedList" data-tip="Liste à puces" aria-label="Liste à puces"><svg class="i"><use href="#i-list"/></svg></button>
+        <button type="button" class="tb" data-cmd="insertOrderedList" data-tip="Liste numérotée" aria-label="Liste numérotée"><svg class="i"><use href="#i-list-ol"/></svg></button>
+        <button type="button" class="tb" data-wcmd="check" data-tip="Liste de contrôle" aria-label="Liste de contrôle"><svg class="i"><use href="#i-list-check"/></svg></button>
+        <button type="button" class="tb" data-wcmd="outdent" data-tip="Diminuer le retrait" aria-label="Diminuer le retrait"><svg class="i"><use href="#i-outdent"/></svg></button>
+        <button type="button" class="tb" data-wcmd="indent" data-tip="Augmenter le retrait" aria-label="Augmenter le retrait"><svg class="i"><use href="#i-indent"/></svg></button>
+      </div>
+      <div class="grp">
+        <select class="pro-sel" id="w-line" aria-label="Interligne" data-tip="Interligne">
+          <option value="1">Interligne 1,0</option><option value="1.15">1,15</option><option value="1.5" selected>1,5</option><option value="2">2,0</option><option value="3">3,0</option>
+        </select>
+        <select class="pro-sel" id="w-space" aria-label="Espace après le paragraphe" data-tip="Espace après le paragraphe">
+          <option value="0">Sans espace</option><option value="6" selected>Après 6 pt</option><option value="12">Après 12 pt</option><option value="18">Après 18 pt</option>
+        </select>
+      </div>
+      <div class="grp">
+        <button type="button" class="tb" data-wcmd="upper" data-tip="MAJUSCULES" aria-label="Tout en majuscules">AA</button>
+        <button type="button" class="tb" data-wcmd="lower" data-tip="minuscules" aria-label="Tout en minuscules">aa</button>
+        <button type="button" class="tb" data-wcmd="capital" data-tip="Initiales en majuscules" aria-label="Initiales en majuscules">Aa</button>
+        <button type="button" class="tb" data-cmd="removeFormat" data-tip="Effacer la mise en forme" aria-label="Effacer la mise en forme"><svg class="i"><use href="#i-eraser"/></svg></button>
+      </div>
+    </div>
+
+    <!-- Document : Insertion -->
+    <div class="rp" data-m="doc" data-tab="insert" hidden>
+      <div class="grp">
+        <button type="button" class="tb pop-trigger" id="w-tbl" data-tip="Insérer un tableau" aria-label="Insérer un tableau"><svg class="i"><use href="#i-table"/></svg></button>
+        <button type="button" class="tb" id="w-img" data-tip="Insérer une image" aria-label="Insérer une image"><svg class="i"><use href="#i-image"/></svg></button>
+        <button type="button" class="tb" data-act="link" data-tip="Insérer un lien · Ctrl+K" aria-label="Insérer un lien"><svg class="i"><use href="#i-link"/></svg></button>
+        <button type="button" class="tb pop-trigger" id="w-sym" data-tip="Symboles" aria-label="Symboles"><b class="glyph">Ω</b></button>
+      </div>
+      <div class="grp">
+        <button type="button" class="tb" id="w-date" data-tip="Insérer la date" aria-label="Insérer la date"><svg class="i"><use href="#i-calendar"/></svg></button>
+        <button type="button" class="tb" id="w-time" data-tip="Insérer l’heure" aria-label="Insérer l’heure"><svg class="i"><use href="#i-clock"/></svg></button>
+        <button type="button" class="tb" id="w-break" data-tip="Saut de page" aria-label="Saut de page"><svg class="i"><use href="#i-pagebreak"/></svg></button>
+        <button type="button" class="tb" data-cmd="insertHorizontalRule" data-tip="Ligne de séparation" aria-label="Ligne de séparation"><svg class="i"><use href="#i-hr"/></svg></button>
+      </div>
+      <div class="grp">
+        <button type="button" class="tb tb-txt" id="w-toc" data-tip="Insérer une table des matières">Table des matières</button>
+        <button type="button" class="tb tb-txt" id="w-toc-upd" data-tip="Mettre à jour la table des matières">Mettre à jour</button>
+      </div>
+      <div class="grp" id="w-tbl-grp" hidden>
+        <span class="tgrp-t">Tableau</span>
+        <button type="button" class="tb tb-txt" data-tb="rowUp">Ligne au-dessus</button>
+        <button type="button" class="tb tb-txt" data-tb="rowDown">Ligne en dessous</button>
+        <button type="button" class="tb tb-txt" data-tb="colLeft">Colonne à gauche</button>
+        <button type="button" class="tb tb-txt" data-tb="colRight">Colonne à droite</button>
+        <button type="button" class="tb tb-txt" data-tb="delRow">Supprimer la ligne</button>
+        <button type="button" class="tb tb-txt" data-tb="delCol">Supprimer la colonne</button>
+        <button type="button" class="tb tb-txt danger" data-tb="delTable">Supprimer le tableau</button>
+        <button type="button" class="tb tb-txt" data-tb="borders">Bordures</button>
+        <label class="tb tb-col" data-tip="Couleur de fond de la cellule" aria-label="Couleur de fond de la cellule"><svg class="i"><use href="#i-fill"/></svg><span class="bar" id="w-cell-bar"></span><input type="color" id="w-cell" value="#dbe6ff" tabindex="-1"></label>
+      </div>
+    </div>
+
+    <!-- Document : Mise en page -->
+    <div class="rp" data-m="doc" data-tab="layout" hidden>
+      <div class="grp">
+        <label class="field-inline"><span>Format</span>
+          <select class="pro-sel" id="w-psize" aria-label="Format de page"><option value="A4">A4</option><option value="Letter">Letter</option></select>
+        </label>
+        <label class="field-inline"><span>Orientation</span>
+          <select class="pro-sel" id="w-orient" aria-label="Orientation"><option value="portrait">Portrait</option><option value="landscape">Paysage</option></select>
+        </label>
+        <label class="field-inline"><span>Marges</span>
+          <select class="pro-sel" id="w-margin" aria-label="Marges"><option value="normal">Normales</option><option value="narrow">Étroites</option><option value="wide">Larges</option></select>
+        </label>
+      </div>
+      <div class="grp">
+        <span class="tgrp-t">Le format et les marges sont aussi appliqués au .docx et à l’impression.</span>
+      </div>
+    </div>
+
+    <!-- Document : Révision -->
+    <div class="rp" data-m="doc" data-tab="review" hidden>
+      <div class="grp">
+        <button type="button" class="tb tb-txt" id="w-find" data-tip="Rechercher et remplacer · Ctrl+H">Rechercher et remplacer</button>
+      </div>
+      <div class="grp">
+        <button type="button" class="tb tb-txt" id="w-count" data-tip="Statistiques du document">Statistiques</button>
+      </div>
+    </div>
+
+    <!-- Document : Affichage -->
+    <div class="rp" data-m="doc" data-tab="view" hidden>
+      <div class="grp">
+        <button type="button" class="tb tb-txt" id="w-readonly" data-tip="Passer en lecture seule">Lecture seule</button>
+        <button type="button" class="tb tb-txt" id="w-full" data-tip="Plein écran">Plein écran <svg class="i sm"><use href="#i-fullscreen"/></svg></button>
+      </div>
+    </div>
+
+    <!-- Tableur : Accueil -->
+    <div class="rp" data-m="sheet" data-tab="home">
+      <div class="grp">
+        <button type="button" class="tb" data-act="undo" data-tip="Annuler · Ctrl+Z" aria-label="Annuler"><svg class="i"><use href="#i-undo"/></svg></button>
+        <button type="button" class="tb" data-act="redo" data-tip="Rétablir · Ctrl+Y" aria-label="Rétablir"><svg class="i"><use href="#i-redo"/></svg></button>
+      </div>
+      <div class="grp">
+        <button type="button" class="tb" data-scmd="bold" data-tip="Gras · Ctrl+B" aria-label="Gras"><svg class="i"><use href="#i-bold"/></svg></button>
+        <button type="button" class="tb" data-scmd="italic" data-tip="Italique · Ctrl+I" aria-label="Italique"><svg class="i"><use href="#i-italic"/></svg></button>
+        <button type="button" class="tb" data-scmd="underline" data-tip="Souligné · Ctrl+U" aria-label="Souligné"><svg class="i"><use href="#i-underline"/></svg></button>
+        <label class="tb tb-col" data-tip="Couleur du texte" aria-label="Couleur du texte"><b>A</b><span class="bar" id="s-fc-bar"></span><input type="color" id="s-fc" value="#000000" tabindex="-1"></label>
+        <label class="tb tb-col" data-tip="Couleur de fond" aria-label="Couleur de fond"><svg class="i"><use href="#i-fill"/></svg><span class="bar" id="s-bg-bar"></span><input type="color" id="s-bg" value="#fff176" tabindex="-1"></label>
+      </div>
+      <div class="grp">
+        <button type="button" class="tb" data-scmd="al-l" data-tip="Aligner à gauche" aria-label="Aligner à gauche"><svg class="i"><use href="#i-align-left"/></svg></button>
+        <button type="button" class="tb" data-scmd="al-c" data-tip="Centrer" aria-label="Centrer"><svg class="i"><use href="#i-align-center"/></svg></button>
+        <button type="button" class="tb" data-scmd="al-r" data-tip="Aligner à droite" aria-label="Aligner à droite"><svg class="i"><use href="#i-align-right"/></svg></button>
+      </div>
+      <div class="grp">
+        <select class="pro-sel wide" id="s-nf" aria-label="Format des nombres" data-tip="Format des nombres">
+          <option value="std">Standard</option><option value="int">Nombre (0)</option><option value="num2">Nombre (0,00)</option>
+          <option value="eur">Monnaie (€)</option><option value="pct">Pourcentage</option><option value="date">Date</option><option value="text">Texte</option>
+        </select>
+        <button type="button" class="tb" data-scmd="dec-" data-tip="Réduire les décimales" aria-label="Réduire les décimales"><svg class="i"><use href="#i-minus"/></svg></button>
+        <button type="button" class="tb" data-scmd="dec+" data-tip="Augmenter les décimales" aria-label="Augmenter les décimales"><svg class="i"><use href="#i-plus"/></svg></button>
+      </div>
+      <div class="grp">
+        <button type="button" class="tb" data-scmd="sort-asc" data-tip="Trier de A à Z" aria-label="Trier de A à Z"><svg class="i"><use href="#i-sort-asc"/></svg></button>
+        <button type="button" class="tb" data-scmd="sort-desc" data-tip="Trier de Z à A" aria-label="Trier de Z à A"><svg class="i"><use href="#i-sort-desc"/></svg></button>
+        <button type="button" class="tb" data-scmd="clear" data-tip="Effacer le contenu" aria-label="Effacer le contenu"><svg class="i"><use href="#i-trash"/></svg></button>
+        <button type="button" class="tb" data-scmd="clearfmt" data-tip="Effacer la mise en forme" aria-label="Effacer la mise en forme"><svg class="i"><use href="#i-eraser"/></svg></button>
+      </div>
+    </div>
+
+    <!-- Tableur : Insertion -->
+    <div class="rp" data-m="sheet" data-tab="insert" hidden>
+      <div class="grp">
+        <button type="button" class="tb tb-txt" data-scmd="row-above">Ligne au-dessus</button>
+        <button type="button" class="tb tb-txt" data-scmd="row-below">Ligne en dessous</button>
+        <button type="button" class="tb tb-txt danger" data-scmd="row-del">Supprimer la ligne</button>
+      </div>
+      <div class="grp">
+        <button type="button" class="tb tb-txt" data-scmd="col-left">Colonne à gauche</button>
+        <button type="button" class="tb tb-txt" data-scmd="col-right">Colonne à droite</button>
+        <button type="button" class="tb tb-txt danger" data-scmd="col-del">Supprimer la colonne</button>
+      </div>
+      <div class="grp">
+        <button type="button" class="tb tb-txt" data-scmd="sheet-add">Nouvelle feuille</button>
+        <button type="button" class="tb tb-txt" data-scmd="sheet-dup">Dupliquer</button>
+        <button type="button" class="tb tb-txt" data-scmd="sheet-ren">Renommer</button>
+        <button type="button" class="tb tb-txt danger" data-scmd="sheet-del">Supprimer la feuille</button>
+      </div>
+    </div>
+
+    <!-- Tableur : Formules -->
+    <div class="rp" data-m="sheet" data-tab="formulas" hidden>
+      <div class="grp">
+        <button type="button" class="tb tb-txt" data-scmd="autosum"><svg class="i"><use href="#i-sigma"/></svg>Somme automatique</button>
+        <button type="button" class="tb tb-txt" id="s-fx-open"><svg class="i"><use href="#i-fx"/></svg>Insérer une fonction</button>
+      </div>
+      <div class="grp">
+        <button type="button" class="tb tb-txt" data-scmd="recalc">Recalculer</button>
+        <button type="button" class="tb tb-txt" data-scmd="showf" aria-pressed="false">Afficher les formules</button>
+      </div>
+    </div>
+
+    <!-- Tableur : Données -->
+    <div class="rp" data-m="sheet" data-tab="data" hidden>
+      <div class="grp">
+        <button type="button" class="tb tb-txt" data-scmd="sort-asc">Trier de A à Z</button>
+        <button type="button" class="tb tb-txt" data-scmd="sort-desc">Trier de Z à A</button>
+      </div>
+      <div class="grp">
+        <button type="button" class="tb tb-txt" data-scmd="freeze-r" aria-pressed="false">Figer la 1re ligne</button>
+        <button type="button" class="tb tb-txt" data-scmd="freeze-c" aria-pressed="false">Figer la 1re colonne</button>
+      </div>
+      <div class="grp">
+        <button type="button" class="tb tb-txt" id="s-find">Rechercher et remplacer</button>
+      </div>
+    </div>
+
+    <!-- Tableur : Affichage -->
+    <div class="rp" data-m="sheet" data-tab="view" hidden>
+      <div class="grp">
+        <button type="button" class="tb tb-txt" data-scmd="grid" aria-pressed="true"><svg class="i sm"><use href="#i-grid"/></svg> Quadrillage</button>
+        <button type="button" class="tb tb-txt" id="s-full">Plein écran <svg class="i sm"><use href="#i-fullscreen"/></svg></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Barre de formule du tableur -->
+  <div id="fxbar" class="editor-only" hidden>
+    <span id="ref">A1</span>
+    <span class="fxl" aria-hidden="true">fx</span>
+    <input id="fx" autocomplete="off" spellcheck="false" aria-label="Contenu de la cellule" placeholder="Valeur, texte ou =formule (ex. =SOMME(A1:A5))">
+  </div>
+
+  <!-- ====================== Zone centrale ====================== -->
+  <main id="stage">
+
+    <!-- Accueil -->
+    <section id="home" class="home" aria-label="Accueil">
+      <div class="home-inner">
+        <header class="hero">
+          <img class="hero-logo" src="logo-icon.png" alt="" width="68" height="68">
+          <div class="hero-txt">
+            <h1>Calame</h1>
+            <p class="lead">Écris, calcule, lis et convertis tes fichiers directement dans ton navigateur. Sans compte, et rien n’est conservé sur le serveur.</p>
+          </div>
+        </header>
+
+        <button type="button" class="resume" id="resume" hidden>
+          <span class="ftile" id="resume-tile" data-ext="docx" aria-hidden="true">DOCX</span>
+          <span class="resume-t"><small>Reprendre</small><b id="resume-name">Sans titre</b></span>
+          <svg class="i"><use href="#i-arrow"/></svg>
+        </button>
+
+        <section aria-labelledby="start-h">
+          <h2 id="start-h">Commencer</h2>
+          <div class="cards">
+            <button type="button" class="card" id="card-doc">
+              <span class="card-ic"><svg class="i lg"><use href="#i-file-text"/></svg></span>
+              <span class="card-t">Nouveau document</span>
+              <span class="card-s">Styles, tableaux, listes, images. Enregistrement en Word, ODT, Markdown ou HTML.</span>
+              <svg class="i card-go"><use href="#i-arrow"/></svg>
+            </button>
+            <button type="button" class="card" id="card-sheet">
+              <span class="card-ic"><svg class="i lg"><use href="#i-sheet"/></svg></span>
+              <span class="card-t">Nouveau tableur</span>
+              <span class="card-s">Plus de 70 fonctions, mise en forme, plusieurs feuilles. Enregistrement en Excel ou ODS.</span>
+              <svg class="i card-go"><use href="#i-arrow"/></svg>
+            </button>
+            <button type="button" class="card" id="card-pdf">
+              <span class="card-ic"><svg class="i lg"><use href="#i-book"/></svg></span>
+              <span class="card-t">Lecteur PDF</span>
+              <span class="card-s">Lecture confortable : pages, sommaire, recherche, fond sépia ou nuit, lecture vocale, annotations.</span>
+              <svg class="i card-go"><use href="#i-arrow"/></svg>
+            </button>
+            <button type="button" class="card" id="card-pptx">
+              <span class="card-ic"><svg class="i lg"><use href="#i-slides"/></svg></span>
+              <span class="card-t">Lecteur PowerPoint</span>
+              <span class="card-s">Diapositives, plan, notes du présentateur et diaporama plein écran.</span>
+              <svg class="i card-go"><use href="#i-arrow"/></svg>
+            </button>
+            <button type="button" class="card" id="card-open">
+              <span class="card-ic"><svg class="i lg"><use href="#i-folder-open"/></svg></span>
+              <span class="card-t">Ouvrir un fichier</span>
+              <span class="card-s">Choisis un fichier, ou glisse-le n’importe où sur cette page. Le type est détecté.</span>
+              <svg class="i card-go"><use href="#i-arrow"/></svg>
+            </button>
+            <button type="button" class="card" id="card-tools">
+              <span class="card-ic"><svg class="i lg"><use href="#i-tool"/></svg></span>
+              <span class="card-t">Convertisseur</span>
+              <span class="card-s">Changer de format, fusionner, extraire, pivoter ou filigraner un PDF.</span>
+              <svg class="i card-go"><use href="#i-arrow"/></svg>
+            </button>
+          </div>
+        </section>
+
+        <section class="formats" aria-label="Formats pris en charge">
+          <div class="fgroup">
+            <h3>Documents</h3>
+            <span class="chip" data-ext="docx">DOCX</span><span class="chip" data-ext="odt">ODT</span><span class="chip" data-ext="md">MD</span><span class="chip" data-ext="html">HTML</span><span class="chip" data-ext="txt">TXT</span>
+          </div>
+          <div class="fgroup">
+            <h3>Tableurs</h3>
+            <span class="chip" data-ext="xlsx">XLSX</span><span class="chip" data-ext="xls">XLS<em>lecture</em></span><span class="chip" data-ext="ods">ODS</span><span class="chip" data-ext="csv">CSV</span><span class="chip" data-ext="tsv">TSV</span>
+          </div>
+          <div class="fgroup">
+            <h3>PDF et présentations</h3>
+            <span class="chip" data-ext="pdf">PDF</span><span class="chip" data-ext="pptx">PPTX<em>lecture</em></span>
+          </div>
+          <div class="fgroup">
+            <h3>Images</h3>
+            <span class="chip" data-ext="png">PNG</span><span class="chip" data-ext="jpg">JPG</span><span class="chip" data-ext="webp">WEBP</span>
+          </div>
+        </section>
+
+        <footer class="home-foot">
+          <span>Calame 2.1.0 · Licence MIT · Créé par DaSilva129</span>
+          <span class="grow"></span>
+          <a href="https://github.com/DaSilva129" target="_blank" rel="noopener noreferrer">Profil GitHub</a>
+          <a href="https://github.com/DaSilva129/DaSilva129-Calame" target="_blank" rel="noopener noreferrer">Code source</a>
+        </footer>
+      </div>
+    </section>
+
+    <!-- Document -->
+    <div id="doc-view" class="editor-only"><div id="page" contenteditable="true" spellcheck="true" aria-label="Document" data-size="A4" data-orient="portrait" data-margin="normal"></div></div>
+
+    <!-- Tableur -->
+    <div id="sheet-view" class="editor-only" hidden><table id="grid"></table></div>
+
+    <!-- Lecteur PDF (construit par reader.js) -->
+    <div id="reader" hidden></div>
+
+    <!-- Lecteur PowerPoint (construit par slides.js) -->
+    <div id="slides" hidden></div>
+    <div id="sl-print"></div>
+  </main>
+
+  <nav id="tabs" class="editor-only" aria-label="Feuilles" hidden></nav>
+
+  <!-- ====================== Barre d'état ====================== -->
+  <footer class="statusbar">
+    <span class="msg" id="msg" data-kind="info"><i class="dot"></i><span id="msg-t">Prêt</span></span>
+    <span class="grow"></span>
+    <span id="info" class="editor-only"></span>
+    <div class="zoom editor-only">
+      <button type="button" id="zoom-out" aria-label="Zoom arrière"><svg class="i sm"><use href="#i-minus"/></svg></button>
+      <input id="zoom" type="range" min="50" max="200" step="10" value="100" aria-label="Zoom">
+      <button type="button" id="zoom-in" aria-label="Zoom avant"><svg class="i sm"><use href="#i-plus"/></svg></button>
+      <span id="zoomv">100 %</span>
+    </div>
+    <a class="credit" href="https://github.com/DaSilva129" target="_blank" rel="noopener noreferrer" aria-label="Créé par DaSilva129 — GitHub">
+      <img src="logo-icon.png" alt="" width="20" height="20"><span>DaSilva129</span><svg class="i sm"><use href="#i-github"/></svg>
+    </a>
+  </footer>
+
+  <!-- ====================== Fenêtres ====================== -->
+  <dialog id="about" class="dlg dlg-lg">
+    <div class="dlg-body">
+      <button type="button" class="icon-btn dlg-x" data-close aria-label="Fermer"><svg class="i"><use href="#i-x"/></svg></button>
+      <div class="about-head">
+        <div class="about-logo"><img src="logo.png" alt="Logo DaSilva129" width="640" height="640"></div>
+        <h2>Calame <small>v2.1.0</small></h2>
+        <p>Éditeur de documents et de tableurs, lecteurs PDF et PowerPoint, convertisseur à héberger soi-même.<br>Conçu et développé par <b>DaSilva129</b>.</p>
+        <div class="about-links">
+          <a class="btn primary" href="https://github.com/DaSilva129" target="_blank" rel="noopener noreferrer"><svg class="i"><use href="#i-github"/></svg>Profil GitHub</a>
+          <a class="btn" href="https://github.com/DaSilva129/DaSilva129-Calame" target="_blank" rel="noopener noreferrer"><svg class="i"><use href="#i-code"/></svg>Code source</a>
+        </div>
+      </div>
+      <h3 class="dlg-h"><svg class="i sm"><use href="#i-keyboard"/></svg>Raccourcis</h3>
+      <ul class="kbd-list">
+        <li><span>Enregistrer</span><span><kbd>Ctrl</kbd><kbd>S</kbd></span></li>
+        <li><span>Gras · Italique · Souligné</span><span><kbd>Ctrl</kbd><kbd>B</kbd> <kbd>I</kbd> <kbd>U</kbd></span></li>
+        <li><span>Annuler · Rétablir</span><span><kbd>Ctrl</kbd><kbd>Z</kbd> <kbd>Ctrl</kbd><kbd>Y</kbd></span></li>
+        <li><span>Rechercher · Remplacer</span><span><kbd>Ctrl</kbd><kbd>F</kbd> <kbd>Ctrl</kbd><kbd>H</kbd></span></li>
+        <li><span>Tableur : modifier une cellule</span><span><kbd>F2</kbd> ou double-clic</span></li>
+        <li><span>Tableur : se déplacer</span><span><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd> <kbd>Tab</kbd> <kbd>Entrée</kbd></span></li>
+        <li><span>Tableur : copier · coller</span><span><kbd>Ctrl</kbd><kbd>C</kbd> <kbd>Ctrl</kbd><kbd>V</kbd></span></li>
+        <li><span>PDF : page suivante · précédente</span><span><kbd>PgDn</kbd> <kbd>PgUp</kbd> ou <kbd>→</kbd> <kbd>←</kbd></span></li>
+        <li><span>PDF : zoom · plein écran</span><span><kbd>+</kbd> <kbd>−</kbd> · <kbd>F</kbd></span></li>
+        <li><span>PDF : résultat suivant · précédent</span><span><kbd>Entrée</kbd> <kbd>Maj</kbd><kbd>Entrée</kbd></span></li>
+        <li><span>PDF : supprimer l’annotation sélectionnée</span><span><kbd>Suppr</kbd></span></li>
+        <li><span>PowerPoint : diapositive suivante · précédente</span><span><kbd>→</kbd> <kbd>←</kbd> ou <kbd>Espace</kbd></span></li>
+        <li><span>PowerPoint : diaporama · notes</span><span><kbd>F5</kbd> · <kbd>N</kbd></span></li>
+      </ul>
+      <p class="about-foot">Licence MIT · © DaSilva129</p>
+    </div>
+  </dialog>
+
+  <dialog id="prefs" class="dlg dlg-lg" aria-labelledby="prefs-title">
+    <div class="dlg-body">
+      <button type="button" class="icon-btn dlg-x" data-close aria-label="Fermer"><svg class="i"><use href="#i-x"/></svg></button>
+      <h2 class="with-ic" id="prefs-title"><svg class="i"><use href="#i-sliders"/></svg>Préférences</h2>
+      <p>Les réglages sont mémorisés dans ce navigateur.</p>
+
+      <section class="pref-sec">
+        <h3>Apparence</h3>
+        <div class="pref">
+          <div class="pref-t"><b>Thème</b><small>Blanc, noir, ou celui du système</small></div>
+          <div class="seg" id="pf-theme" role="radiogroup" aria-label="Thème">
+            <button type="button" role="radio" data-v="white" aria-checked="false">Blanc</button>
+            <button type="button" role="radio" data-v="black" aria-checked="false">Noir</button>
+            <button type="button" role="radio" data-v="system" aria-checked="false">Système</button>
+          </div>
+        </div>
+        <div class="pref">
+          <div class="pref-t"><b>Couleur d’accent</b><small>Boutons, sélections et liens</small></div>
+          <div class="swatches" id="pf-accent" role="radiogroup" aria-label="Couleur d’accent">
+            <button type="button" class="sw" role="radio" data-v="blue" style="--sw:#2f5bff" aria-checked="false" aria-label="Bleu" data-tip="Bleu"></button>
+            <button type="button" class="sw" role="radio" data-v="violet" style="--sw:#7b4dff" aria-checked="false" aria-label="Violet" data-tip="Violet"></button>
+            <button type="button" class="sw" role="radio" data-v="green" style="--sw:#14a058" aria-checked="false" aria-label="Vert" data-tip="Vert"></button>
+            <button type="button" class="sw" role="radio" data-v="orange" style="--sw:#f06a1a" aria-checked="false" aria-label="Orange" data-tip="Orange"></button>
+            <button type="button" class="sw" role="radio" data-v="rose" style="--sw:#e0407a" aria-checked="false" aria-label="Rose" data-tip="Rose"></button>
+            <button type="button" class="sw" role="radio" data-v="mono" style="--sw:#151515" aria-checked="false" aria-label="Monochrome" data-tip="Monochrome"></button>
+          </div>
+        </div>
+        <div class="pref">
+          <div class="pref-t"><b>Réduire les animations</b><small>Supprime les transitions de l’interface</small></div>
+          <label class="switch"><input type="checkbox" id="pf-motion" aria-label="Réduire les animations"><span></span></label>
+        </div>
+      </section>
+
+      <section class="pref-sec">
+        <h3>Documents et tableurs</h3>
+        <div class="pref">
+          <div class="pref-t"><b>Format des nouveaux documents</b></div>
+          <select class="pro-sel" id="pf-doc-fmt" aria-label="Format des nouveaux documents">
+            <option value="docx">Word (.docx)</option><option value="odt">OpenDocument (.odt)</option><option value="md">Markdown (.md)</option><option value="html">Page web (.html)</option><option value="txt">Texte (.txt)</option>
+          </select>
+        </div>
+        <div class="pref">
+          <div class="pref-t"><b>Format des nouveaux tableurs</b></div>
+          <select class="pro-sel" id="pf-sheet-fmt" aria-label="Format des nouveaux tableurs">
+            <option value="xlsx">Excel (.xlsx)</option><option value="ods">OpenDocument (.ods)</option><option value="csv">CSV</option>
+          </select>
+        </div>
+        <div class="pref">
+          <div class="pref-t"><b>Demander avant de fermer un fichier modifié</b><small>Sinon les modifications non enregistrées sont perdues sans avertissement</small></div>
+          <label class="switch"><input type="checkbox" id="pf-confirm" aria-label="Demander avant de fermer"><span></span></label>
+        </div>
+      </section>
+
+      <section class="pref-sec">
+        <h3>Lecteur PDF</h3>
+        <div class="pref">
+          <div class="pref-t"><b>Mise en page à l’ouverture</b></div>
+          <div class="seg" id="pf-layout" role="radiogroup" aria-label="Mise en page">
+            <button type="button" role="radio" data-v="scroll" aria-checked="false">Défilement</button>
+            <button type="button" role="radio" data-v="single" aria-checked="false">Une page</button>
+            <button type="button" role="radio" data-v="double" aria-checked="false">Deux pages</button>
+          </div>
+        </div>
+        <div class="pref">
+          <div class="pref-t"><b>Fond de lecture</b><small>Affichage seulement : le PDF enregistré ne change pas</small></div>
+          <div class="seg" id="pf-look" role="radiogroup" aria-label="Fond de lecture">
+            <button type="button" role="radio" data-v="original" aria-checked="false">Original</button>
+            <button type="button" role="radio" data-v="sepia" aria-checked="false">Sépia</button>
+            <button type="button" role="radio" data-v="night" aria-checked="false">Nuit</button>
+          </div>
+        </div>
+        <div class="pref">
+          <div class="pref-t"><b>Reprendre à la dernière page</b><small>Retrouve la page où tu t’étais arrêté</small></div>
+          <label class="switch"><input type="checkbox" id="pf-remember" aria-label="Reprendre à la dernière page"><span></span></label>
+        </div>
+        <div class="pref">
+          <div class="pref-t"><b>Vitesse de la lecture vocale</b></div>
+          <select class="pro-sel" id="pf-rate" aria-label="Vitesse de la lecture vocale">
+            <option value="0.75">0,75×</option><option value="1">Normale</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option><option value="2">2×</option>
+          </select>
+        </div>
+      </section>
+
+      <section class="pref-sec">
+        <h3>Lecteur PowerPoint</h3>
+        <div class="pref">
+          <div class="pref-t"><b>Afficher les notes du présentateur</b><small>Panneau sous les diapositives</small></div>
+          <label class="switch"><input type="checkbox" id="pf-notes" aria-label="Afficher les notes"><span></span></label>
+        </div>
+      </section>
+
+      <div class="dlg-actions">
+        <button type="button" class="btn" id="pf-reset">Réinitialiser</button>
+        <span class="grow"></span>
+        <button type="button" class="btn primary" data-close>Terminé</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="confirm" class="dlg dlg-sm">
+    <form method="dialog" class="dlg-body">
+      <div class="dlg-ic"><svg class="i lg"><use href="#i-alert"/></svg></div>
+      <h2>Modifications non enregistrées</h2>
+      <p>Si tu continues, les changements en cours seront perdus.</p>
+      <div class="dlg-actions">
+        <button class="btn" value="cancel">Annuler</button>
+        <button class="btn danger" value="ok">Continuer sans enregistrer</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="link-dlg" class="dlg dlg-sm">
+    <form method="dialog" id="link-form" class="dlg-body">
+      <h2 class="with-ic"><svg class="i"><use href="#i-link"/></svg>Insérer un lien</h2>
+      <label class="field">
+        <span>Adresse du lien</span>
+        <input id="link-url" type="text" placeholder="https://exemple.fr" autocomplete="off" spellcheck="false">
+      </label>
+      <div class="dlg-actions">
+        <button type="button" class="btn danger" id="link-remove" hidden><svg class="i"><use href="#i-unlink"/></svg>Retirer</button>
+        <span class="grow"></span>
+        <button type="button" class="btn" data-close>Annuler</button>
+        <button type="submit" class="btn primary">Valider</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="prompt-dlg" class="dlg dlg-sm">
+    <form method="dialog" id="prompt-form" class="dlg-body">
+      <h2 class="with-ic" id="prompt-title">Renommer</h2>
+      <label class="field">
+        <span id="prompt-label">Nom</span>
+        <input id="prompt-input" type="text" autocomplete="off" spellcheck="false" maxlength="31">
+      </label>
+      <div class="dlg-actions">
+        <button type="button" class="btn" data-close>Annuler</button>
+        <button type="submit" class="btn primary">Valider</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="fx-dlg" class="dlg">
+    <div class="dlg-body">
+      <button type="button" class="icon-btn dlg-x" data-close aria-label="Fermer"><svg class="i"><use href="#i-x"/></svg></button>
+      <h2 class="with-ic"><svg class="i"><use href="#i-fx"/></svg>Fonctions du tableur</h2>
+      <p>Tape <kbd>=</kbd> dans une cellule, puis le nom de la fonction. Les noms français sont acceptés (SOMME, SI, RECHERCHEV…) ; le séparateur peut être « ; » ou « , ».</p>
+      <div id="fx-list" class="fx-list"></div>
+    </div>
+  </dialog>
+
+  <div id="toasts" aria-live="polite"></div>
+
+  <div id="drop" class="drop" hidden>
+    <div class="drop-card">
+      <svg class="i lg"><use href="#i-upload"/></svg>
+      <b>Dépose ton fichier ici</b>
+      <span>Document, tableur, PDF ou image · le type est détecté automatiquement</span>
+    </div>
+  </div>
+
+</body>
+</html>
